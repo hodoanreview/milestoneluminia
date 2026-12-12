@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Code2, LogIn, Moon, Sun, BarChart3 } from 'lucide-react';
+import { BookOpen, Code2, Moon, Sun, BarChart3 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
+import { AuthButton } from './AuthButton';
 
 export function Topbar() {
   const pathname = usePathname();
@@ -78,14 +79,7 @@ export function Topbar() {
               <Moon size={15} strokeWidth={1.5} />
             )}
           </button>
-          <button
-            type="button"
-            title="Sẽ kích hoạt ở Milestone 3 (Supabase Auth)"
-            className="flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] px-3 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)]"
-          >
-            <LogIn size={14} strokeWidth={1.5} />
-            <span className="hidden sm:inline">Đăng nhập</span>
-          </button>
+          <AuthButton />
         </div>
       </div>
     </header>

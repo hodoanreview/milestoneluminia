@@ -15,6 +15,12 @@ import {
   saveLessonProgress,
   toggleNeedsReview,
 } from '@/features/storage';
+import {
+  syncCodeToDb,
+  syncNoteToDb,
+  syncProgressToDb,
+  syncQuizAttemptToDb,
+} from '@/features/storage/supabase-sync';
 import { PracticePanel } from '@/features/code-runner/PracticePanel';
 import { QuizPanel } from '@/features/quiz/QuizPanel';
 import { LessonHeader } from './LessonHeader';
@@ -63,14 +69,16 @@ export function LessonWorkspace({
     setNote(val);
     if (noteTimerRef.current) clearTimeout(noteTimerRef.current);
     noteTimerRef.current = setTimeout(() => {
-      saveLessonNote(track.slug, lesson.id, val);
+      const savedNote = saveLessonNote(track.slug, lesson.id, val);
+      syncNoteToDb(savedNote);
       setNoteSavedAt(new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
     }, 800);
   };
 
   const handleCodeChange = (val: string) => {
     setCode(val);
-    saveCodeDraft(track.slug, lesson.id, val, false);
+    const saved = saveCodeDraft(track.slug, lesson.id, val, false);
+    syncCodeToDb(saved);
   };
 
   const handleTryInEditor = (snippet: string) => {
@@ -89,7 +97,9 @@ export function LessonWorkspace({
         : progress.status === 'not_started'
           ? 'in_progress'
           : progress.status;
-    setProgress(saveLessonProgress({ ...progress, theory_completed: true, status: nextStatus }));
+    const updated = saveLessonProgress({ ...progress, theory_completed: true, status: nextStatus });
+    setProgress(updated);
+    syncProgressToDb(updated);
   };
 
   const theoryElement = (
@@ -103,7 +113,11 @@ export function LessonWorkspace({
       nextLessonId={nextLessonId}
       onTryInEditor={handleTryInEditor}
       onMarkTheoryRead={handleMarkTheoryRead}
-      onQuickMark={() => setProgress(markLessonQuickComplete(track.slug, lesson.id))}
+      onQuickMark={() => {
+        const updated = markLessonQuickComplete(track.slug, lesson.id);
+        setProgress(updated);
+        syncProgressToDb(updated);
+      }}
     />
   );
 
@@ -114,6 +128,8 @@ export function LessonWorkspace({
       onSubmitScore={(score, answers) => {
         const res = addQuizAttempt(track.slug, lesson.id, score, answers, Boolean(lesson.exercise));
         setProgress(res.progress);
+        syncProgressToDb(res.progress);
+        syncQuizAttemptToDb(res.attempt);
       }}
     />
   );
@@ -125,7 +141,11 @@ export function LessonWorkspace({
         totalLessons={totalLessons}
         progress={progress}
         onOpenDrawer={() => setDrawerOpen(true)}
-        onToggleReview={() => setProgress(toggleNeedsReview(track.slug, lesson.id))}
+        onToggleReview={() => {
+          const updated = toggleNeedsReview(track.slug, lesson.id);
+          setProgress(updated);
+          syncProgressToDb(updated);
+        }}
       />
       <LessonDrawer
         open={drawerOpen}
