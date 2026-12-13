@@ -133,7 +133,7 @@ export function TrackDetailView({ track, lessons }: TrackDetailViewProps) {
             <section key={mod.id}>
               <div className="mb-3 flex items-center justify-between px-1">
                 <div>
-                  <h2 className="text-[18px] font-semibold text-[var(--text)]">{mod.title}</h2>
+                  <h2 className="text-[18px] font-medium text-[var(--text)]">{mod.title}</h2>
                 </div>
                 <span className="font-mono text-sm text-[var(--text-muted)] tabular-nums">
                   {completedInMod}/{mod.lessonIds.length} hoàn thành

@@ -12,7 +12,7 @@ interface TrackListProps {
 export function TrackList({ tracks, getStats }: TrackListProps) {
   return (
     <section className="mb-8">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+      <h2 className="mb-3 text-sm font-medium text-[var(--text-muted)]">
         Lộ trình học tập
       </h2>
       <div className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface)]">

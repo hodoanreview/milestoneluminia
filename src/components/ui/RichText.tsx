@@ -6,9 +6,20 @@ interface RichTextProps {
 }
 
 /**
- * Render inline markdown (`code`, **bold**, *italic*) cleanly without raw backticks.
+ * Render HTML (from Tiptap) or inline markdown (`code`, **bold**, *italic*) cleanly.
  */
 export function RichText({ text, className }: RichTextProps) {
+  if (/^\s*<(p|h[1-6]|ul|ol|pre|blockquote|div)\b/i.test(text)) {
+    return (
+      <div
+        className={`prose prose-invert max-w-none prose-code:rounded prose-code:border prose-code:border-[var(--code-border)] prose-code:bg-[var(--code-bg)] prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.88em] prose-code:text-[var(--code-text)] prose-code:before:content-none prose-code:after:content-none ${
+          className ?? ''
+        }`}
+        dangerouslySetInnerHTML={{ __html: text }}
+      />
+    );
+  }
+
   const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
 
   return (

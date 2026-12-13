@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Save } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { CodingExercise, Lesson, QuizQuestion, TrackMeta, TrackModule } from '@/content/types';
+import { TiptapEditor } from '@/components/ui/TiptapEditor';
 import { TestCasesEditor } from './TestCasesEditor';
 import { QuizEditor } from './QuizEditor';
 
@@ -241,13 +242,12 @@ export function LessonEditor({ selectedTrack, onTrackUpdated, onMessage }: Lesso
           required
         />
 
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Nội dung lý thuyết (hỗ trợ `inline code`, **in đậm**)..."
-          rows={4}
-          className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--text)]"
-        />
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-[var(--text-muted)]">
+            Nội dung lý thuyết (Tiptap)
+          </label>
+          <TiptapEditor value={content} onChange={setContent} />
+        </div>
 
         <textarea
           value={codeExample}

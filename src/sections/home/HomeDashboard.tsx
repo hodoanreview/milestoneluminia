@@ -64,7 +64,7 @@ export function HomeDashboard({ tracks, lessonsByTrack }: HomeDashboardProps) {
           {tracks.length === 1 && (
             <section>
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <h2 className="text-sm font-medium text-[var(--text-muted)]">
                   Lộ trình · {tracks[0].title}
                 </h2>
                 <Link
@@ -77,7 +77,7 @@ export function HomeDashboard({ tracks, lessonsByTrack }: HomeDashboardProps) {
               <div className="space-y-6">
                 {tracks[0].modules.map((mod) => (
                   <div key={mod.id}>
-                    <h3 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <h3 className="mb-2 px-1 text-sm font-medium text-[var(--text-muted)]">
                       {mod.title}
                     </h3>
                     <div className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface)]">

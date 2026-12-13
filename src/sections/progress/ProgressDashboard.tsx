@@ -162,7 +162,7 @@ export function ProgressDashboard({ tracks, lessonsByTrack }: ProgressDashboardP
               <p className="text-base font-semibold text-[var(--text)]">{track.title}</p>
               {track.modules.map((mod) => (
                 <div key={mod.id} className="space-y-2.5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <p className="text-sm font-medium text-[var(--text-muted)]">
                     {mod.title}
                   </p>
                   <div className="flex flex-wrap gap-2.5">

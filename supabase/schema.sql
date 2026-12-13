@@ -1,5 +1,8 @@
--- 1. Tiến độ từng bài học (hỗ trợ đa lộ trình)
-create table public.lesson_progress (
+-- ============================================================================
+-- PHẦN 1: DỮ LIỆU NGƯỜI HỌC (4 BẢNG)
+-- ============================================================================
+
+create table if not exists public.lesson_progress (
   user_id uuid references auth.users(id) on delete cascade not null,
   track_slug text not null,
   lesson_id text not null,
@@ -13,8 +16,7 @@ create table public.lesson_progress (
   primary key (user_id, track_slug, lesson_id)
 );
 
--- 2. Code nháp / bài làm của người học theo từng bài
-create table public.saved_code (
+create table if not exists public.saved_code (
   user_id uuid references auth.users(id) on delete cascade not null,
   track_slug text not null,
   lesson_id text not null,
@@ -24,8 +26,7 @@ create table public.saved_code (
   primary key (user_id, track_slug, lesson_id)
 );
 
--- 3. Lịch sử làm Quiz
-create table public.quiz_attempts (
+create table if not exists public.quiz_attempts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade not null,
   track_slug text not null,
@@ -35,8 +36,7 @@ create table public.quiz_attempts (
   completed_at timestamptz not null default now()
 );
 
--- 4. Ghi chú cá nhân theo từng bài
-create table public.lesson_notes (
+create table if not exists public.lesson_notes (
   user_id uuid references auth.users(id) on delete cascade not null,
   track_slug text not null,
   lesson_id text not null,
@@ -45,78 +45,96 @@ create table public.lesson_notes (
   primary key (user_id, track_slug, lesson_id)
 );
 
--- Index hỗ trợ truy vấn nhanh theo khóa học
-create index idx_quiz_attempts_user_track on public.quiz_attempts (user_id, track_slug, lesson_id);
+create index if not exists idx_quiz_attempts_user_track on public.quiz_attempts (user_id, track_slug, lesson_id);
 
--- Bật Row Level Security (RLS) cho cả 4 bảng
 alter table public.lesson_progress enable row level security;
 alter table public.saved_code enable row level security;
 alter table public.quiz_attempts enable row level security;
 alter table public.lesson_notes enable row level security;
 
--- Policy: Chỉ chủ sở hữu dữ liệu mới được đọc/ghi dữ liệu của chính mình
-create policy "Users manage own progress" on public.lesson_progress
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant usage on schema public to anon, authenticated;
+grant all on public.lesson_progress to authenticated;
+grant all on public.saved_code to authenticated;
+grant all on public.quiz_attempts to authenticated;
+grant all on public.lesson_notes to authenticated;
 
-create policy "Users manage own saved_code" on public.saved_code
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- ============================================================================
+-- PHẦN 2: HỆ THỐNG QUẢN TRỊ NỘI DUNG ADMIN CMS (4 BẢNG)
+-- ============================================================================
 
-create policy "Users manage own quiz_attempts" on public.quiz_attempts
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
-create policy "Users manage own lesson_notes" on public.lesson_notes
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
--- 5. Nội dung Khóa học (Tracks) - đọc công khai
 create table if not exists public.tracks (
-  slug text primary key,
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
   title text not null,
-  short_description text not null default '',
+  description text not null default '',
   default_practice_mode text not null default 'ts-sandbox'
     check (default_practice_mode in ('ts-sandbox', 'reading-quiz')),
-  modules jsonb not null default '[]'::jsonb,
-  sort_order int not null default 0,
-  created_at timestamptz not null default now()
+  is_published boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
--- 6. Nội dung Bài học (Lessons) - đọc công khai
-create table if not exists public.lessons (
-  track_slug text references public.tracks(slug) on delete cascade not null,
-  id text not null,
-  order_label text not null,
+create table if not exists public.modules (
+  id uuid primary key default gen_random_uuid(),
+  track_id uuid references public.tracks(id) on delete cascade not null,
   title text not null,
-  estimated_minutes int not null default 20,
+  goal text not null default '',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.lessons (
+  id uuid primary key default gen_random_uuid(),
+  track_id uuid references public.tracks(id) on delete cascade not null,
+  module_id uuid references public.modules(id) on delete cascade not null,
+  slug text not null,
+  order_label text not null default '01',
+  title text not null,
+  estimated_minutes smallint not null default 20,
   practice_mode text
     check (practice_mode in ('ts-sandbox', 'reading-quiz')),
-  allow_quick_mark boolean not null default false,
   objectives jsonb not null default '[]'::jsonb,
   sections jsonb not null default '[]'::jsonb,
   exercise jsonb,
-  quiz jsonb not null default '[]'::jsonb,
   summary jsonb not null default '[]'::jsonb,
+  is_published boolean not null default false,
+  sort_order integer not null default 0,
   created_at timestamptz not null default now(),
-  primary key (track_slug, id)
+  updated_at timestamptz not null default now(),
+  unique (track_id, slug)
 );
 
+create table if not exists public.quiz_questions (
+  id uuid primary key default gen_random_uuid(),
+  lesson_id uuid references public.lessons(id) on delete cascade not null,
+  question text not null,
+  options jsonb not null default '[]'::jsonb,
+  correct_option_id text not null,
+  explanation text not null default '',
+  topic text not null default '',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_modules_track_sort on public.modules (track_id, sort_order);
+create index if not exists idx_lessons_track_module_sort on public.lessons (track_id, module_id, sort_order);
+create index if not exists idx_quiz_lesson_sort on public.quiz_questions (lesson_id, sort_order);
+
 alter table public.tracks enable row level security;
+alter table public.modules enable row level security;
 alter table public.lessons enable row level security;
+alter table public.quiz_questions enable row level security;
 
-create policy "Anyone can read tracks" on public.tracks
-  for select using (true);
+-- Thay email admin thật của bạn vào đây khi chạy SQL
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce(auth.jwt() ->> 'email', '') = 'your-admin-email@gmail.com';
+$$;
 
-create policy "Anyone can read lessons" on public.lessons
-  for select using (true);
-
-grant usage on schema public to anon, authenticated;
-grant select on public.tracks to anon, authenticated;
-grant select on public.lessons to anon, authenticated;
-
--- Cho phép user đã đăng nhập thêm/sửa/xóa khóa học & bài học qua trang /admin
-create policy "Authenticated users manage tracks" on public.tracks
-  for all to authenticated using (true) with check (true);
-
-create policy "Authenticated users manage lessons" on public.lessons
-  for all to authenticated using (true) with check (true);
-
-grant all on public.tracks to authenticated;
-grant all on public.lessons to authenticated;
+grant select on public.tracks, public.modules, public.lessons, public.quiz_questions to anon, authenticated;
+grant all on public.tracks, public.modules, public.lessons, public.quiz_questions to authenticated;
