@@ -73,7 +73,8 @@ function buildSrcDoc(transpiledCode: string, testCases: TestCase[]): string {
     for (var i = 0; i < tests.length; i++) {
       var tc = tests[i];
       try {
-        var passed = Boolean(eval(tc.assertion));
+        var evalResult = eval(tc.assertion);
+        var passed = evalResult !== false;
         post({
           type: 'test-result',
           id: tc.id,
