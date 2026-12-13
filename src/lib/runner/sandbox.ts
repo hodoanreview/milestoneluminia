@@ -68,29 +68,29 @@ function buildSrcDoc(transpiledCode: string, testCases: TestCase[]): string {
 
   try {
     ${safeCode}
+
+    var tests = ${safeTests};
+    for (var i = 0; i < tests.length; i++) {
+      var tc = tests[i];
+      try {
+        var passed = Boolean(eval(tc.assertion));
+        post({
+          type: 'test-result',
+          id: tc.id,
+          passed: passed,
+          error: passed ? undefined : 'Assertion returned false'
+        });
+      } catch (err) {
+        post({
+          type: 'test-result',
+          id: tc.id,
+          passed: false,
+          error: err && err.message ? err.message : String(err)
+        });
+      }
+    }
   } catch (err) {
     post({ type: 'runtime-error', message: err && err.message ? err.message : String(err) });
-  }
-
-  var tests = ${safeTests};
-  for (var i = 0; i < tests.length; i++) {
-    var tc = tests[i];
-    try {
-      var passed = Boolean(eval(tc.assertion));
-      post({
-        type: 'test-result',
-        id: tc.id,
-        passed: passed,
-        error: passed ? undefined : 'Assertion returned false'
-      });
-    } catch (err) {
-      post({
-        type: 'test-result',
-        id: tc.id,
-        passed: false,
-        error: err && err.message ? err.message : String(err)
-      });
-    }
   }
 
   post({ type: 'done' });

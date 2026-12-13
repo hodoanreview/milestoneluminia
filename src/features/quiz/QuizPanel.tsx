@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { QuizQuestion } from '@/content/types';
 import { calculateQuizScore } from './quiz-engine';
 
@@ -65,10 +66,10 @@ export function QuizPanel({ lessonId, questions, onSubmitScore }: QuizPanelProps
                   const isCorrect = q.correctIndex === oIdx;
                   let optStyle = 'border-[var(--border)] hover:bg-[var(--surface-hover)]';
                   if (submitted) {
-                    if (isCorrect) optStyle = 'border-[var(--success)] bg-[var(--success)]/10';
-                    else if (isSelected) optStyle = 'border-[var(--error)] bg-[var(--error)]/10';
+                    if (isCorrect) optStyle = 'border-[var(--success)] bg-[var(--success)]/15';
+                    else if (isSelected) optStyle = 'border-[var(--error)] bg-[var(--error)]/15';
                   } else if (isSelected) {
-                    optStyle = 'border-[var(--accent)] bg-[var(--accent)]/10';
+                    optStyle = 'border-[var(--accent)] bg-[var(--accent)]/15';
                   }
 
                   return (
@@ -77,9 +78,21 @@ export function QuizPanel({ lessonId, questions, onSubmitScore }: QuizPanelProps
                       type="button"
                       disabled={submitted}
                       onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oIdx }))}
-                      className={`flex min-h-[40px] w-full items-center rounded-md border px-3 py-2 text-left text-sm text-[var(--text)] transition-colors ${optStyle}`}
+                      className={`flex min-h-[42px] w-full items-center justify-between gap-3 rounded-md border px-3.5 py-2 text-left text-sm text-[var(--text)] transition-colors ${optStyle}`}
                     >
-                      {opt}
+                      <span>{opt}</span>
+                      {submitted && isCorrect && (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--success)]">
+                          <CheckCircle2 size={15} strokeWidth={1.75} />
+                          <span>Đáp án đúng</span>
+                        </span>
+                      )}
+                      {submitted && !isCorrect && isSelected && (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--error)]">
+                          <XCircle size={15} strokeWidth={1.75} />
+                          <span>Sai</span>
+                        </span>
+                      )}
                     </button>
                   );
                 })}
