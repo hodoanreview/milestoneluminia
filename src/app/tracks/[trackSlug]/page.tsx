@@ -2,11 +2,9 @@ import { notFound } from 'next/navigation';
 import { Topbar } from '@/components/layout/Topbar';
 import { Footer } from '@/components/layout/Footer';
 import { TrackDetailView } from '@/sections/track/TrackDetailView';
-import { getAllTracks, getTrackBySlug } from '@/content/tracks';
+import { fetchTrackBySlug } from '@/content/db-loader';
 
-export function generateStaticParams() {
-  return getAllTracks().map((t) => ({ trackSlug: t.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export default async function TrackPage({
   params,
@@ -14,7 +12,7 @@ export default async function TrackPage({
   params: Promise<{ trackSlug: string }>;
 }) {
   const { trackSlug } = await params;
-  const bundle = getTrackBySlug(trackSlug);
+  const bundle = await fetchTrackBySlug(trackSlug);
   if (!bundle) notFound();
 
   return (

@@ -17,6 +17,9 @@ export function Footer() {
           <Link href="/progress" className="hover:text-[var(--text)]">
             Tiến độ &amp; Dữ liệu
           </Link>
+          <Link href="/admin" className="hover:text-[var(--text)]">
+            Quản trị (BE)
+          </Link>
           <span className="font-mono text-[11px]">Next.js + TypeScript</span>
         </div>
       </div>
