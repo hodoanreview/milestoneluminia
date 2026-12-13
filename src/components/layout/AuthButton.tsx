@@ -44,14 +44,32 @@ export function AuthButton() {
 
     const supabase = createClient();
     if (mode === 'login') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      setLoading(false);
+      const { data: loginData, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
+        setLoading(false);
         setErrorMsg(error.message);
-      } else {
-        setMenuOpen(false);
-        window.location.reload();
+        return;
       }
+      if (loginData.user) {
+        const { data: roleRow } = await supabase
+          .from('user_roles')
+          .select('status')
+          .eq('user_id', loginData.user.id)
+          .maybeSingle();
+        if (roleRow && roleRow.status !== 'approved') {
+          await supabase.auth.signOut();
+          setLoading(false);
+          setErrorMsg(
+            roleRow.status === 'rejected'
+              ? 'Tài khoản đã bị khóa.'
+              : 'Tài khoản đang chờ Admin duyệt.'
+          );
+          return;
+        }
+      }
+      setLoading(false);
+      setMenuOpen(false);
+      window.location.reload();
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,

@@ -83,3 +83,95 @@ export async function upsertQuizQuestionsAction(
   revalidatePath(`/tracks/${trackSlug}/${lessonSlug}`);
   revalidatePath('/admin');
 }
+
+export async function importJsonTrackAction(payload: {
+  track: {
+    slug: string;
+    title: string;
+    description?: string;
+    default_practice_mode?: 'ts-sandbox' | 'reading-quiz';
+    is_published?: boolean;
+  };
+  modules: {
+    title: string;
+    goal?: string;
+    lessons: {
+      slug: string;
+      order_label?: string;
+      title: string;
+      estimated_minutes?: number;
+      objectives?: string[];
+      sections?: unknown[];
+      exercise?: unknown;
+      quiz?: unknown[];
+    }[];
+  }[];
+}) {
+  await requireAdmin();
+  const supabase = await createClient();
+
+  const parsedTrack = trackSchema.parse({ ...payload.track, sort_order: 0 });
+  const { data: track, error: tErr } = await supabase
+    .from('tracks')
+    .upsert(parsedTrack, { onConflict: 'slug' })
+    .select()
+    .single();
+  if (tErr) throw new Error(tErr.message);
+
+  let count = 0;
+  for (let mIdx = 0; mIdx < payload.modules.length; mIdx++) {
+    const m = payload.modules[mIdx];
+    const parsedMod = moduleSchema.parse({
+      track_id: track.id,
+      title: m.title,
+      goal: m.goal ?? '',
+      sort_order: mIdx,
+    });
+    const { data: mod, error: mErr } = await supabase
+      .from('modules')
+      .upsert(parsedMod)
+      .select()
+      .single();
+    if (mErr) throw new Error(mErr.message);
+
+    for (let lIdx = 0; lIdx < m.lessons.length; lIdx++) {
+      const l = m.lessons[lIdx];
+      const parsedLesson = lessonSchema.parse({
+        track_id: track.id,
+        module_id: mod.id,
+        slug: l.slug,
+        order_label: l.order_label ?? l.slug,
+        title: l.title,
+        estimated_minutes: l.estimated_minutes ?? 20,
+        objectives: l.objectives ?? [],
+        sections: l.sections ?? [],
+        exercise: l.exercise ?? null,
+        summary: [],
+        is_published: true,
+        sort_order: lIdx,
+      });
+      const { data: savedLesson, error: lErr } = await supabase
+        .from('lessons')
+        .upsert(parsedLesson, { onConflict: 'track_id,slug' })
+        .select()
+        .single();
+      if (lErr) throw new Error(lErr.message);
+
+      if (l.quiz && l.quiz.length > 0) {
+        await supabase.from('quiz_questions').delete().eq('lesson_id', savedLesson.id);
+        const parsedQuiz = l.quiz.map((q, qIdx) =>
+          quizQuestionSchema.parse({ ...(q as object), lesson_id: savedLesson.id, sort_order: qIdx })
+        );
+        const { error: qErr } = await supabase.from('quiz_questions').insert(parsedQuiz);
+        if (qErr) throw new Error(qErr.message);
+      }
+      count++;
+    }
+  }
+
+  revalidatePath('/');
+  revalidatePath(`/tracks/${parsedTrack.slug}`);
+  revalidatePath('/admin');
+  revalidatePath('/admin/tracks');
+  return count;
+}

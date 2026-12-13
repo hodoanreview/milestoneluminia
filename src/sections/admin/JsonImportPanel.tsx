@@ -3,12 +3,7 @@
 import { useState } from 'react';
 import { z } from 'zod';
 import { Download, FileJson, Upload } from 'lucide-react';
-import {
-  upsertLessonAction,
-  upsertModuleAction,
-  upsertQuizQuestionsAction,
-  upsertTrackAction,
-} from '@/features/admin/actions';
+import { importJsonTrackAction } from '@/features/admin/actions';
 
 const jsonImportSchema = z.object({
   track: z.object({
@@ -47,42 +42,7 @@ export function JsonImportPanel({ onMessage }: { onMessage: (msg: string) => voi
     setImporting(true);
     try {
       const parsed = jsonImportSchema.parse(JSON.parse(raw));
-      const track = await upsertTrackAction({ ...parsed.track, sort_order: 0 });
-      let count = 0;
-
-      for (let mIdx = 0; mIdx < parsed.modules.length; mIdx++) {
-        const m = parsed.modules[mIdx];
-        const mod = await upsertModuleAction(
-          { track_id: track.id, title: m.title, goal: m.goal, sort_order: mIdx },
-          parsed.track.slug
-        );
-
-        for (let lIdx = 0; lIdx < m.lessons.length; lIdx++) {
-          const l = m.lessons[lIdx];
-          const saved = await upsertLessonAction(
-            {
-              track_id: track.id,
-              module_id: mod.id,
-              slug: l.slug,
-              order_label: l.order_label ?? l.slug,
-              title: l.title,
-              estimated_minutes: l.estimated_minutes,
-              objectives: l.objectives,
-              sections: l.sections,
-              exercise: l.exercise ?? null,
-              summary: [],
-              is_published: true,
-              sort_order: lIdx,
-            },
-            parsed.track.slug
-          );
-
-          if (l.quiz.length > 0) {
-            await upsertQuizQuestionsAction(saved.id, l.quiz, parsed.track.slug, l.slug);
-          }
-          count++;
-        }
-      }
+      const count = await importJsonTrackAction(parsed);
       onMessage(`Đã import thành công ${count} bài học từ JSON.`);
       setJsonText('');
       setOpen(false);

@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Moon,
   Sun,
+  Users,
 } from 'lucide-react';
 import { useTheme } from '@/components/layout/ThemeProvider';
 
@@ -25,6 +26,7 @@ const MENU_ITEMS = [
   { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard, exact: true },
   { href: '/admin/tracks', label: 'Lộ trình & Bài học', icon: BookOpen, exact: false },
   { href: '/admin/import', label: 'Nhập / Xuất JSON', icon: FileJson, exact: false },
+  { href: '/admin/users', label: 'Học viên', icon: Users, exact: false },
 ];
 
 export function AdminSidebar({

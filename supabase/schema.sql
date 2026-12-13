@@ -170,3 +170,36 @@ $$;
 -- Gắn quyền admin cho user của bạn (chạy 1 lần với user_id thật từ auth.users):
 -- insert into public.user_roles (user_id, role) values ('<YOUR_USER_UUID>', 'admin')
 -- on conflict (user_id) do update set role = 'admin';
+
+-- ============================================================================
+-- PHẦN 4: DUYỆT TÀI KHOẢN HỌC VIÊN (pending / approved / rejected)
+-- ============================================================================
+
+alter table public.user_roles
+  add column if not exists email text not null default '',
+  add column if not exists status text not null default 'pending'
+    check (status in ('pending', 'approved', 'rejected'));
+
+create policy "Admins manage all user_roles" on public.user_roles
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Tự động tạo dòng pending trong user_roles khi có người đăng ký mới
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  insert into public.user_roles (user_id, email, role, status)
+  values (new.id, coalesce(new.email, ''), 'student', 'pending')
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
