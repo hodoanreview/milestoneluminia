@@ -42,8 +42,16 @@ export function JsonImportPanel({ onMessage }: { onMessage: (msg: string) => voi
     setImporting(true);
     try {
       const parsed = jsonImportSchema.parse(JSON.parse(raw));
-      const count = await importJsonTrackAction(parsed);
-      onMessage(`Đã import thành công ${count} bài học từ JSON.`);
+      const res = await fetch('/api/admin/import-json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed),
+      });
+      const data = (await res.json()) as { ok: boolean; count?: number; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? 'Import thất bại');
+      }
+      onMessage(`Đã import thành công ${data.count ?? 0} bài học từ JSON.`);
       setJsonText('');
       setOpen(false);
     } catch (err) {
