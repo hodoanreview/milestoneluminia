@@ -8,6 +8,12 @@ import { createClient } from '@/lib/supabase/client';
 export function AuthButton() {
   const [user, setUser] = useState<User | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -20,7 +26,7 @@ export function AuthButton() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const signInWith = async (provider: 'github' | 'google') => {
+  const signInWithOAuth = async (provider: 'github' | 'google') => {
     const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider,
@@ -28,6 +34,40 @@ export function AuthButton() {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
+  };
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setLoading(true);
+
+    const supabase = createClient();
+    if (mode === 'login') {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      setLoading(false);
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setMenuOpen(false);
+        window.location.reload();
+      }
+    } else {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      setLoading(false);
+      if (error) {
+        setErrorMsg(error.message);
+      } else if (data.session) {
+        setMenuOpen(false);
+        window.location.reload();
+      } else {
+        setInfoMsg('Đã gửi email xác nhận. Vui lòng kiểm tra hộp thư.');
+      }
+    }
   };
 
   const signOut = async () => {
@@ -54,7 +94,10 @@ export function AuthButton() {
         </button>
 
         {menuOpen && (
-          <div className="absolute right-0 z-40 mt-1.5 w-44 rounded-md border border-[var(--border)] bg-[var(--surface)] p-1 shadow-lg">
+          <div className="absolute right-0 z-40 mt-1.5 w-48 rounded-md border border-[var(--border)] bg-[var(--surface)] p-1 shadow-lg">
+            <p className="truncate px-2.5 py-1.5 text-[11px] text-[var(--text-muted)]">
+              {user.email}
+            </p>
             <button
               type="button"
               onClick={signOut}
@@ -81,21 +124,85 @@ export function AuthButton() {
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 z-40 mt-1.5 w-48 space-y-1 rounded-md border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg">
-          <button
-            type="button"
-            onClick={() => signInWith('github')}
-            className="flex w-full items-center rounded px-2.5 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-          >
-            Tiếp tục với GitHub
-          </button>
-          <button
-            type="button"
-            onClick={() => signInWith('google')}
-            className="flex w-full items-center rounded px-2.5 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-          >
-            Tiếp tục với Google
-          </button>
+        <div className="absolute right-0 z-40 mt-1.5 w-72 space-y-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xl">
+          <div className="flex border-b border-[var(--border)] text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setErrorMsg(null);
+                setInfoMsg(null);
+              }}
+              className={`flex-1 border-b-2 pb-2 font-medium ${
+                mode === 'login'
+                  ? 'border-[var(--accent)] text-[var(--accent)]'
+                  : 'border-transparent text-[var(--text-muted)]'
+              }`}
+            >
+              Đăng nhập
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setErrorMsg(null);
+                setInfoMsg(null);
+              }}
+              className={`flex-1 border-b-2 pb-2 font-medium ${
+                mode === 'signup'
+                  ? 'border-[var(--accent)] text-[var(--accent)]'
+                  : 'border-transparent text-[var(--text-muted)]'
+              }`}
+            >
+              Đăng ký
+            </button>
+          </div>
+
+          <form onSubmit={handleEmailAuth} className="space-y-2.5">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              required
+              className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 text-xs text-[var(--text)]"
+            />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mật khẩu (tối thiểu 6 ký tự)"
+              minLength={6}
+              required
+              className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 text-xs text-[var(--text)]"
+            />
+            {errorMsg && <p className="text-[11px] text-[var(--error)]">{errorMsg}</p>}
+            {infoMsg && <p className="text-[11px] text-[var(--success)]">{infoMsg}</p>}
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-9 w-full rounded-md bg-[var(--accent)] text-xs font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            >
+              {loading ? 'Đang xử lý...' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
+            </button>
+          </form>
+
+          <div className="border-t border-[var(--border)] pt-2.5 space-y-1.5">
+            <button
+              type="button"
+              onClick={() => signInWithOAuth('github')}
+              className="flex h-8 w-full items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              Tiếp tục với GitHub
+            </button>
+            <button
+              type="button"
+              onClick={() => signInWithOAuth('google')}
+              className="flex h-8 w-full items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              Tiếp tục với Google
+            </button>
+          </div>
         </div>
       )}
     </div>
