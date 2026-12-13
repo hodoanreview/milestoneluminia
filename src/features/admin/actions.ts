@@ -2,9 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { requireAdmin } from '@/lib/auth/admin';
 import { lessonSchema, moduleSchema, quizQuestionSchema, trackSchema } from './schemas';
 
 export async function upsertTrackAction(input: unknown) {
+  await requireAdmin();
   const parsed = trackSchema.parse(input);
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -20,6 +22,7 @@ export async function upsertTrackAction(input: unknown) {
 }
 
 export async function deleteTrackAction(trackId: string, slug: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from('tracks').delete().eq('id', trackId);
   if (error) throw new Error(error.message);
@@ -29,6 +32,7 @@ export async function deleteTrackAction(trackId: string, slug: string) {
 }
 
 export async function upsertModuleAction(input: unknown, trackSlug: string) {
+  await requireAdmin();
   const parsed = moduleSchema.parse(input);
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -44,6 +48,7 @@ export async function upsertModuleAction(input: unknown, trackSlug: string) {
 }
 
 export async function upsertLessonAction(input: unknown, trackSlug: string) {
+  await requireAdmin();
   const parsed = lessonSchema.parse(input);
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -65,6 +70,7 @@ export async function upsertQuizQuestionsAction(
   trackSlug: string,
   lessonSlug: string
 ) {
+  await requireAdmin();
   const supabase = await createClient();
   await supabase.from('quiz_questions').delete().eq('lesson_id', lessonId);
   if (questions.length > 0) {

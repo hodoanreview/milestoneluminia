@@ -38,6 +38,7 @@ export interface CodingExercise {
   title: string;
   instructions: string;
   starterCode: string;
+  solutionCode?: string;
   hints: string[];
   testCases: TestCase[];
 }

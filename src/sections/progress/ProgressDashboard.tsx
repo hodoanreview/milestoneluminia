@@ -12,6 +12,7 @@ import {
   readLocalStore,
   resetAllLearningData,
 } from '@/features/storage';
+import { WeakTopicRadar } from './WeakTopicRadar';
 
 interface ProgressDashboardProps {
   tracks: TrackMeta[];
@@ -189,8 +190,9 @@ export function ProgressDashboard({ tracks, lessonsByTrack }: ProgressDashboardP
           ))}
         </section>
 
-        {/* Cột phải: Cần ôn / Ghi chú / Quản lý dữ liệu */}
+        {/* Cột phải: Cần ôn / Chủ đề yếu / Quản lý dữ liệu */}
         <aside className="space-y-6 lg:col-span-5">
+          <WeakTopicRadar store={store} lessonsByTrack={lessonsByTrack} />
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
             <h2 className="text-base font-semibold text-[var(--text)]">Danh sách cần ôn lại</h2>
             {reviewList.length === 0 ? (

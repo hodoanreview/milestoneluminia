@@ -138,3 +138,35 @@ $$;
 
 grant select on public.tracks, public.modules, public.lessons, public.quiz_questions to anon, authenticated;
 grant all on public.tracks, public.modules, public.lessons, public.quiz_questions to authenticated;
+
+-- ============================================================================
+-- PHẦN 3: BẢO MẬT PHÂN QUYỀN ADMIN (user_roles + email_confirmed_at)
+-- ============================================================================
+
+create table if not exists public.user_roles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'student' check (role in ('admin', 'student')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.user_roles enable row level security;
+
+create policy "Users can read own role" on public.user_roles
+  for select using (auth.uid() = user_id);
+
+-- Cập nhật is_admin(): kiểm tra bảng user_roles (gắn theo user_id)
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+as $$
+  select exists (
+    select 1 from public.user_roles
+    where user_id = auth.uid() and role = 'admin'
+  );
+$$;
+
+-- Gắn quyền admin cho user của bạn (chạy 1 lần với user_id thật từ auth.users):
+-- insert into public.user_roles (user_id, role) values ('<YOUR_USER_UUID>', 'admin')
+-- on conflict (user_id) do update set role = 'admin';

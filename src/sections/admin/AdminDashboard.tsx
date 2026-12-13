@@ -6,6 +6,7 @@ import { TrackMeta } from '@/content/types';
 import { TrackPanel } from './TrackPanel';
 import { LessonEditor } from './LessonEditor';
 import { ExcelImportPanel } from './ExcelImportPanel';
+import { JsonImportPanel } from './JsonImportPanel';
 
 interface AdminDashboardProps {
   initialTracks: TrackMeta[];
@@ -49,6 +50,7 @@ export function AdminDashboard({ initialTracks }: AdminDashboardProps) {
         </div>
       )}
 
+      <JsonImportPanel onMessage={setMessage} />
       <ExcelImportPanel onMessage={setMessage} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
