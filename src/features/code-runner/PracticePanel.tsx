@@ -1,8 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import { Play } from 'lucide-react';
-import { TestCase } from '@/content/types';
+import { useCallback, useState } from 'react';
+import { Check, CheckCheck, Copy, Play, RotateCcw } from 'lucide-react';
+import type { TestCase } from '@/content/types';
+import { runInSandbox } from '@/lib/runner/sandbox';
+import type {
+  ConsoleEntry,
+  TestCaseResult,
+  TsDiagnosticError,
+} from '@/lib/runner/types';
+import { MonacoTsEditor } from './MonacoTsEditor';
+import { OutputPanel, type OutputTab } from './OutputPanel';
 
 interface PracticePanelProps {
   code: string;
@@ -17,83 +25,130 @@ export function PracticePanel({
   testCases,
   onCodeChange,
 }: PracticePanelProps) {
-  const [outputTab, setOutputTab] = useState<'console' | 'errors' | 'tests'>('console');
-  const lineCount = Math.max(1, code.split('\n').length);
+  const [outputTab, setOutputTab] = useState<OutputTab>('console');
+  const [consoleEntries, setConsoleEntries] = useState<ConsoleEntry[]>([]);
+  const [tsErrors, setTsErrors] = useState<TsDiagnosticError[]>([]);
+  const [testResults, setTestResults] = useState<TestCaseResult[] | null>(null);
+  const [hasRun, setHasRun] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleRun = useCallback(async () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    try {
+      const result = await runInSandbox(code, []);
+      setConsoleEntries(result.console);
+      setHasRun(true);
+      setOutputTab('console');
+    } finally {
+      setIsRunning(false);
+    }
+  }, [code, isRunning]);
+
+  const handleCheck = useCallback(async () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    try {
+      const result = await runInSandbox(code, testCases);
+      setConsoleEntries(result.console);
+      setTestResults(result.testResults);
+      setHasRun(true);
+      setOutputTab(testCases.length > 0 ? 'tests' : 'console');
+    } finally {
+      setIsRunning(false);
+    }
+  }, [code, isRunning, testCases]);
+
+  const handleReset = () => {
+    onCodeChange(starterCode);
+    setConsoleEntries([]);
+    setTestResults(null);
+    setHasRun(false);
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   return (
     <div className="flex h-full flex-col bg-[var(--editor-bg)]">
       <div className="flex h-11 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4">
-        <span className="font-mono text-sm text-[var(--text-muted)]">index.ts</span>
+        <span className="font-mono text-sm text-[var(--text-muted)]">
+          index.ts
+        </span>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onCodeChange(starterCode)}
-            className="rounded-md px-2.5 py-1.5 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
           >
-            Đặt lại
+            <RotateCcw size={14} strokeWidth={1.5} />
+            <span>Đặt lại</span>
           </button>
+
           <button
             type="button"
-            title="Sẽ chạy trong iframe sandbox ở Milestone 2"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+          >
+            {copied ? (
+              <Check size={14} strokeWidth={1.5} className="text-emerald-400" />
+            ) : (
+              <Copy size={14} strokeWidth={1.5} />
+            )}
+            <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRun}
+            disabled={isRunning}
+            title="Chạy code (Ctrl/Cmd + Enter)"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             <Play size={14} strokeWidth={1.5} />
             <span>Chạy code</span>
           </button>
-        </div>
-      </div>
 
-      {/* Editor with line numbers */}
-      <div className="flex flex-1 overflow-auto bg-[var(--editor-bg)] py-3">
-        <div
-          aria-hidden="true"
-          className="select-none border-r border-[var(--border)]/50 px-3 text-right font-mono text-[15px] leading-[1.65] text-[var(--text-muted)]/60"
-        >
-          {Array.from({ length: lineCount }, (_, i) => (
-            <div key={i}>{i + 1}</div>
-          ))}
-        </div>
-        <textarea
-          value={code}
-          onChange={(e) => onCodeChange(e.target.value)}
-          spellCheck={false}
-          className="min-h-[240px] w-full flex-1 resize-none bg-transparent px-4 font-mono text-[15px] leading-[1.65] text-[#E6ECF5] focus:outline-none"
-        />
-      </div>
-
-      <div className="h-48 border-t border-[var(--border)] bg-[var(--console-bg)]">
-        <div className="flex items-center gap-5 border-b border-[var(--border)] bg-[var(--surface)] px-4 text-sm">
-          {(['console', 'errors', 'tests'] as const).map((t) => (
+          {testCases.length > 0 && (
             <button
-              key={t}
               type="button"
-              onClick={() => setOutputTab(t)}
-              className={`border-b-2 py-2.5 ${
-                outputTab === t
-                  ? 'border-[var(--accent)] font-medium text-[var(--accent)]'
-                  : 'border-transparent text-[var(--text-muted)]'
-              }`}
+              onClick={handleCheck}
+              disabled={isRunning}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-hover)] px-3 py-1.5 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-60"
             >
-              {t === 'console'
-                ? 'Console'
-                : t === 'errors'
-                  ? 'Lỗi TypeScript (0)'
-                  : `Test Cases (${testCases.length})`}
+              <CheckCheck size={14} strokeWidth={1.5} />
+              <span>Kiểm tra</span>
             </button>
-          ))}
-        </div>
-        <div className="p-4 font-mono text-sm text-[var(--text-muted)]">
-          {outputTab === 'console' && 'Sẵn sàng chạy code (Monaco + Sandbox ở Milestone 2).'}
-          {outputTab === 'errors' && 'Không có lỗi TypeScript.'}
-          {outputTab === 'tests' && (
-            <ul className="space-y-1.5">
-              {testCases.map((tc) => (
-                <li key={tc.id}>• {tc.description}</li>
-              ))}
-            </ul>
           )}
         </div>
       </div>
+
+      <div className="min-h-0 flex-1">
+        <MonacoTsEditor
+          value={code}
+          onChange={onCodeChange}
+          onDiagnosticsChange={setTsErrors}
+          onRun={handleRun}
+        />
+      </div>
+
+      <OutputPanel
+        activeTab={outputTab}
+        onTabChange={setOutputTab}
+        consoleEntries={consoleEntries}
+        tsErrors={tsErrors}
+        testCases={testCases}
+        testResults={testResults}
+        hasRun={hasRun}
+      />
     </div>
   );
 }
