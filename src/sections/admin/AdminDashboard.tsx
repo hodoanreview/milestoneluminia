@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { TrackMeta } from '@/content/types';
 import { TrackPanel } from './TrackPanel';
 import { LessonEditor } from './LessonEditor';
+import { ExcelImportPanel } from './ExcelImportPanel';
 
 interface AdminDashboardProps {
   initialTracks: TrackMeta[];
@@ -47,6 +48,8 @@ export function AdminDashboard({ initialTracks }: AdminDashboardProps) {
           {message}
         </div>
       )}
+
+      <ExcelImportPanel onMessage={setMessage} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <TrackPanel
