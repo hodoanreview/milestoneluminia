@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { z } from 'zod';
-import { FileJson, Upload } from 'lucide-react';
+import { Download, FileJson, Upload } from 'lucide-react';
 import {
   upsertLessonAction,
   upsertModuleAction,
@@ -93,6 +93,78 @@ export function JsonImportPanel({ onMessage }: { onMessage: (msg: string) => voi
     }
   };
 
+  const handleDownloadTemplate = () => {
+    const template = {
+      track: {
+        slug: 'typescript-30',
+        title: 'TypeScript 30 Ngày',
+        description: 'Lộ trình từ nền tảng JavaScript đến TypeScript ứng dụng thực tế.',
+        default_practice_mode: 'ts-sandbox',
+        is_published: true,
+      },
+      modules: [
+        {
+          title: 'Tuần 1 · Nền tảng JavaScript',
+          goal: 'Nắm vững biến, kiểu dữ liệu, hàm và mảng.',
+          lessons: [
+            {
+              slug: 'day-02',
+              order_label: '02',
+              title: 'Biến & Kiểu dữ liệu cơ bản',
+              estimated_minutes: 20,
+              objectives: [
+                'Phân biệt const, let và var.',
+                'Hiểu các kiểu dữ liệu primitive: string, number, boolean.',
+              ],
+              sections: [
+                {
+                  id: 'sec-1',
+                  title: 'Khai báo biến với const và let',
+                  content: 'Ưu tiên dùng `const` cho giá trị không đổi và `let` khi cần gán lại.',
+                  codeExample: 'const language = "TypeScript";\nlet day = 2;\nconsole.log(language, day);',
+                },
+              ],
+              exercise: {
+                title: 'Khai báo biến điểm số',
+                instructions: 'Khai báo hằng số `maxScore` bằng `100` và biến `currentScore` bằng `85`.',
+                starterCode: 'const maxScore = 100;\nlet currentScore = 85;\nconsole.log(currentScore, maxScore);',
+                hints: ['Dùng const cho maxScore và let cho currentScore.'],
+                testCases: [
+                  {
+                    id: 'tc-1',
+                    description: 'maxScore bằng 100',
+                    assertion: 'if (maxScore !== 100) throw new Error("maxScore phải bằng 100");',
+                  },
+                ],
+              },
+              quiz: [
+                {
+                  question: 'Từ khóa nào không cho phép gán lại giá trị sau khi khởi tạo?',
+                  options: [
+                    { id: '0', text: 'var' },
+                    { id: '1', text: 'let' },
+                    { id: '2', text: 'const' },
+                    { id: '3', text: 'static' },
+                  ],
+                  correct_option_id: '2',
+                  explanation: '`const` tạo hằng số không thể gán lại.',
+                  topic: 'Biến & Kiểu dữ liệu',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'devstudy-lessons-template.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -112,7 +184,15 @@ export function JsonImportPanel({ onMessage }: { onMessage: (msg: string) => voi
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+          >
+            <Download size={14} strokeWidth={1.5} />
+            <span>Tải file mẫu (.json)</span>
+          </button>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
