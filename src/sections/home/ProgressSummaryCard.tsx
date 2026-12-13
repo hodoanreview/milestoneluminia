@@ -84,6 +84,12 @@ export function ProgressSummaryCard({
                 {avgQuiz !== null ? `${avgQuiz}%` : '—'}
               </span>
             </p>
+            <p className="text-[var(--text-body)]">
+              Chuỗi học:{' '}
+              <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">
+                {new Set(progressValues.filter((p) => p.status !== 'not_started').map((p) => p.updated_at.slice(0, 10))).size} ngày
+              </span>
+            </p>
           </div>
         </div>
       </div>

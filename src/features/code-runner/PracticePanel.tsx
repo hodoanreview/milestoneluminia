@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Check, CheckCheck, Copy, Play, RotateCcw } from 'lucide-react';
+import { Check, CheckCheck, Copy, Maximize2, Minimize2, Play, RotateCcw } from 'lucide-react';
 import type { TestCase } from '@/content/types';
 import { runInSandbox } from '@/lib/runner/sandbox';
 import type {
@@ -32,6 +32,7 @@ export function PracticePanel({
   const [hasRun, setHasRun] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
 
   const handleRun = useCallback(async () => {
     if (isRunning) return;
