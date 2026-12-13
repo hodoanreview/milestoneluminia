@@ -17,7 +17,7 @@ export default async function ProgressPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)]">
+    <div className="flex min-h-screen flex-col">
       <Topbar />
       <ProgressDashboard tracks={tracks} lessonsByTrack={lessonsByTrack} />
       <Footer />

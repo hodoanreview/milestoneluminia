@@ -16,7 +16,7 @@ export default async function TrackPage({
   if (!bundle) notFound();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)]">
+    <div className="flex min-h-screen flex-col">
       <Topbar />
       <TrackDetailView track={bundle.meta} lessons={bundle.lessons} />
       <Footer />

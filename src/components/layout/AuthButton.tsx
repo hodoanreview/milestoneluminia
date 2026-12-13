@@ -69,6 +69,16 @@ export function AuthButton() {
       }
       setLoading(false);
       setMenuOpen(false);
+      try {
+        const res = await fetch('/api/auth/is-admin');
+        const json = (await res.json()) as { isAdmin?: boolean };
+        if (json.isAdmin) {
+          window.location.href = '/admin';
+          return;
+        }
+      } catch {
+        // fallback to reload
+      }
       window.location.reload();
     } else {
       const { data, error } = await supabase.auth.signUp({

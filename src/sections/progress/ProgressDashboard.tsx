@@ -219,6 +219,36 @@ export function ProgressDashboard({ tracks, lessonsByTrack }: ProgressDashboardP
             )}
           </div>
 
+          <div id="notes" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+            <h2 className="mb-3 text-base font-semibold text-[var(--text)]">
+              Ghi chú của tôi ({notesList.length})
+            </h2>
+            {notesList.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">Chưa có ghi chú nào.</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {notesList.map((n) => {
+                  const lesson = lessonsByTrack[n.track_slug]?.[n.lesson_id];
+                  return (
+                    <li key={makeKey(n.track_slug, n.lesson_id)}>
+                      <Link
+                        href={`/tracks/${n.track_slug}/${n.lesson_id}`}
+                        className="block rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 hover:border-[var(--accent)]"
+                      >
+                        <p className="text-xs font-semibold text-[var(--text)]">
+                          {lesson?.title ?? n.lesson_id}
+                        </p>
+                        <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">
+                          {n.content}
+                        </p>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
             <h2 className="mb-3 text-base font-semibold text-[var(--text)]">
               Quản lý dữ liệu (LocalStorage)
