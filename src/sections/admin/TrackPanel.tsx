@@ -65,14 +65,20 @@ export function TrackPanel({
 
     const existing = tracks.find((t) => t.slug === cleanSlug);
     const supabase = createClient();
-    const { error } = await supabase.from('tracks').upsert({
-      slug: cleanSlug,
-      title: cleanTitle,
-      short_description: desc.trim(),
-      default_practice_mode: mode,
-      modules: existing?.modules ?? [],
-      sort_order: existing ? tracks.indexOf(existing) : tracks.length,
-    });
+    const { error } = await supabase.from('tracks').upsert(
+      {
+        slug: cleanSlug,
+        title: cleanTitle,
+        description: desc.trim(),
+        default_practice_mode: mode,
+        category_slug: categorySlug || null,
+        difficulty,
+        duration_label: durationLabel,
+        is_published: true,
+        sort_order: existing ? tracks.indexOf(existing) : tracks.length,
+      },
+      { onConflict: 'slug' }
+    );
 
     if (error) {
       onMessage(`Lỗi lưu khóa học: ${error.message}`);
