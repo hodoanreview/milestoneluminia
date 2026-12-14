@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ImagePlus, Save } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Save, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { TrackMeta } from '@/content/types';
@@ -50,10 +50,38 @@ export function CourseFormClient({
     initialTrack?.shortDescription ?? '',
   );
   const [coverImage, setCoverImage] = useState('');
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [isPublished, setIsPublished] = useState(
     initialExtra?.is_published !== false,
   );
   const [saving, setSaving] = useState(false);
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Vui lòng chọn file hình ảnh');
+      return;
+    }
+    setUploadingCover(true);
+    try {
+      const supabase = createClient();
+      const ext = file.name.split('.').pop() || 'png';
+      const filePath = `covers/${slug || 'course'}-${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from('media')
+        .upload(filePath, file, { upsert: true });
+      if (uploadErr) throw uploadErr;
+
+      const { data } = supabase.storage.from('media').getPublicUrl(filePath);
+      setCoverImage(data.publicUrl);
+      toast.success('Đã tải ảnh bìa lên Supabase Storage');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Lỗi tải ảnh lên');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
@@ -224,16 +252,45 @@ export function CourseFormClient({
               <label className="mb-2 block text-sm font-medium text-[var(--text)]">
                 Ảnh bìa
               </label>
-              <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center">
-                <ImagePlus size={28} className="mb-2 text-[var(--accent)]" />
-                <input
-                  type="url"
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  placeholder="Dán URL ảnh bìa hoặc chọn từ Thư viện Media"
-                  className="mt-2 h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                />
-              </div>
+              {coverImage ? (
+                <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+                  <img
+                    src={coverImage}
+                    alt="Ảnh bìa khóa học"
+                    className="h-44 w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setCoverImage('')}
+                    className="absolute top-3 right-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-black/60 px-3 text-xs font-medium text-white hover:bg-black/80"
+                  >
+                    <Trash2 size={14} />
+                    Xóa ảnh
+                  </button>
+                </div>
+              ) : (
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--bg)] p-8 text-center transition-colors hover:border-[var(--accent)]">
+                  {uploadingCover ? (
+                    <span className="text-sm font-medium text-[var(--accent)]">
+                      Đang tải ảnh lên...
+                    </span>
+                  ) : (
+                    <>
+                      <Upload size={28} className="mb-2 text-[var(--accent)]" />
+                      <span className="text-sm font-medium text-[var(--text)]">
+                        Chọn ảnh từ máy tính
+                      </span>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingCover}
+                    onChange={handleCoverUpload}
+                    className="hidden"
+                  />
+                </label>
+              )}
             </div>
 
             <div>
