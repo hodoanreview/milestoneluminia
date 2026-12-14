@@ -90,6 +90,9 @@ export async function importJsonTrackAction(payload: {
     title: string;
     description?: string;
     default_practice_mode?: 'ts-sandbox' | 'reading-quiz';
+    category_slug?: string | null;
+    difficulty?: string;
+    duration_label?: string;
     is_published?: boolean;
   };
   modules: {

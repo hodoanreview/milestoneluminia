@@ -291,3 +291,13 @@ create policy "Admins manage ui_translations" on public.ui_translations
 
 grant select on public.ui_translations to anon, authenticated;
 grant all on public.ui_translations to authenticated;
+
+-- ============================================================================
+-- PHẦN 8: LIÊN KẾT KHÓA HỌC VỚI DANH MỤC (categories <-> tracks)
+-- ============================================================================
+
+alter table public.tracks
+  add column if not exists category_slug text references public.categories(slug) on delete set null,
+  add column if not exists difficulty text not null default 'beginner',
+  add column if not exists duration_label text not null default '30 ngày',
+  add column if not exists cover_url text not null default '';

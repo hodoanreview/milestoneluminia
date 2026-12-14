@@ -6,6 +6,10 @@ export const trackSchema = z.object({
   title: z.string().min(2),
   description: z.string().default(''),
   default_practice_mode: z.enum(['ts-sandbox', 'reading-quiz']).default('ts-sandbox'),
+  category_slug: z.string().nullable().optional(),
+  difficulty: z.string().default('beginner'),
+  duration_label: z.string().default('30 ngày'),
+  cover_url: z.string().default(''),
   is_published: z.boolean().default(false),
   sort_order: z.number().int().default(0),
 });

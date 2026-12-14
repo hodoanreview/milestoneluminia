@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Edit2, Plus, Trash2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { PracticeMode, TrackMeta } from '@/content/types';
@@ -24,7 +24,22 @@ export function TrackPanel({
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [mode, setMode] = useState<PracticeMode>('ts-sandbox');
+  const [categorySlug, setCategorySlug] = useState('');
+  const [difficulty, setDifficulty] = useState('beginner');
+  const [durationLabel, setDurationLabel] = useState('30 ngày');
+  const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from('categories')
+      .select('slug, name')
+      .order('sort_order')
+      .then(({ data }) => {
+        if (data) setCategories(data);
+      });
+  }, []);
 
   const resetForm = () => {
     setSlug('');
@@ -142,6 +157,36 @@ export function TrackPanel({
           placeholder="Mô tả ngắn 1 dòng"
           className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]"
         />
+        <select
+          value={categorySlug}
+          onChange={(e) => setCategorySlug(e.target.value)}
+          className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]"
+        >
+          <option value="">— Chọn Danh mục —</option>
+          {categories.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <div className="grid grid-cols-2 gap-2">
+          <select
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value)}
+            className="h-10 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]"
+          >
+            <option value="beginner">Người mới bắt đầu</option>
+            <option value="intermediate">Trung cấp</option>
+            <option value="advanced">Nâng cao</option>
+          </select>
+          <input
+            type="text"
+            value={durationLabel}
+            onChange={(e) => setDurationLabel(e.target.value)}
+            placeholder="Thời lượng (VD: 30 ngày)"
+            className="h-10 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]"
+          />
+        </div>
         <select
           value={mode}
           onChange={(e) => setMode(e.target.value as PracticeMode)}

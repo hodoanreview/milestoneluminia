@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { TrackMeta } from '@/content/types';
 import { TrackPanel } from './TrackPanel';
 import { LessonEditor } from './LessonEditor';
+import { LessonListPanel } from './LessonListPanel';
 import { ExcelImportPanel } from './ExcelImportPanel';
 import { JsonImportPanel } from './JsonImportPanel';
 

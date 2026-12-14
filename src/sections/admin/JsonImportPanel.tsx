@@ -11,6 +11,9 @@ const jsonImportSchema = z.object({
     title: z.string().min(2),
     description: z.string().optional().default(''),
     default_practice_mode: z.enum(['ts-sandbox', 'reading-quiz']).optional().default('ts-sandbox'),
+    category_slug: z.string().nullable().optional(),
+    difficulty: z.string().optional().default('beginner'),
+    duration_label: z.string().optional().default('30 ngày'),
     is_published: z.boolean().optional().default(true),
   }),
   modules: z.array(
