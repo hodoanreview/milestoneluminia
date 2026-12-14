@@ -77,9 +77,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="card-cute w-full max-w-md space-y-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8">
         <div className="text-center">
-          <div className="cta-gradient mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl font-mono text-base font-bold text-white">
-            &lt;/&gt;
-          </div>
+          <img src="/images/logo/logo.webp" alt="devstudy" className="mx-auto mb-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
           <h1 className="text-2xl font-bold text-[var(--text)]">devstudy.</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Đăng nhập để tiếp tục lộ trình học tập của bạn
@@ -155,13 +153,6 @@ export default function LoginPage() {
             className="flex h-10 w-full items-center justify-center rounded-xl border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
           >
             Tiếp tục với GitHub
-          </button>
-          <button
-            type="button"
-            onClick={() => signInWithOAuth('google')}
-            className="flex h-10 w-full items-center justify-center rounded-xl border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-          >
-            Tiếp tục với Google
           </button>
         </div>
       </div>

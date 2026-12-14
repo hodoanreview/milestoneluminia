@@ -223,13 +223,6 @@ export function AuthButton() {
             >
               Tiếp tục với GitHub
             </button>
-            <button
-              type="button"
-              onClick={() => signInWithOAuth('google')}
-              className="flex h-8 w-full items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              Tiếp tục với Google
-            </button>
           </div>
         </div>
       )}

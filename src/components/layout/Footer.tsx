@@ -16,9 +16,7 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-3 md:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5 font-mono text-lg font-bold">
-              <span className="cta-gradient flex h-9 w-9 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm">
-                &lt;/&gt;
-              </span>
+              <img src="/images/logo/logo.webp" alt="devstudy" className="h-9 w-9 rounded-xl object-cover shadow-sm" />
               <span>devstudy</span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-white/75">

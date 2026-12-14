@@ -81,9 +81,7 @@ export function AdminSidebar({
             onClick={onNavigate}
             className="flex items-center gap-2 font-mono text-sm font-bold text-[var(--text)]"
           >
-            <span className="cta-gradient flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold text-white">
-              &lt;/&gt;
-            </span>
+            <img src="/images/logo/logo.webp" alt="devstudy" className="h-8 w-8 rounded-xl object-cover" />
             <span>devstudy</span>
             <span className="rounded-full bg-[var(--accent)]/14 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
               Admin

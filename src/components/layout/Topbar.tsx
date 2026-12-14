@@ -26,9 +26,7 @@ export function Topbar() {
         href="/"
         className="flex items-center gap-2.5 font-mono text-base font-bold tracking-tight text-[var(--text)]"
       >
-        <span className="cta-gradient flex h-9 w-9 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm">
-          &lt;/&gt;
-        </span>
+        <img src="/images/logo/logo.webp" alt="devstudy" className="h-9 w-9 rounded-xl object-cover shadow-sm" />
         <span>devstudy</span>
       </Link>
 

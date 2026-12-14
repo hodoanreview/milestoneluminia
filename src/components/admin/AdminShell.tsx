@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, Settings, User, X } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import { AdminSidebar } from './AdminSidebar';
 
 interface AdminShellProps {
@@ -76,18 +78,46 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[52px] items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border)] px-3 text-sm text-[var(--text)]"
-          >
-            <Menu size={16} strokeWidth={1.5} />
-            <span>Menu Admin</span>
-          </button>
-          <span className="font-mono text-xs text-[var(--text-muted)]">
-            {adminEmail}
-          </span>
+        <header className="card-cute mb-4 flex h-[56px] items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-sm text-[var(--text)] lg:hidden"
+            >
+              <Menu size={16} strokeWidth={1.5} />
+              <span>Menu</span>
+            </button>
+            <span className="hidden text-sm font-semibold text-[var(--text)] lg:inline">
+              Admin Portal
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden items-center gap-1.5 rounded-full bg-[var(--surface-hover)] px-3 py-1.5 font-mono text-xs text-[var(--text)] sm:inline-flex">
+              <User size={13} className="text-[var(--accent)]" />
+              {adminEmail}
+            </span>
+            <Link
+              href="/settings"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              <Settings size={14} />
+              <span>Tài khoản &amp; Mật khẩu</span>
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                const supabase = createClient();
+                await supabase.auth.signOut();
+                window.location.href = '/login';
+              }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--error)]/30 px-3 text-xs font-medium text-[var(--error)] hover:bg-[var(--error)]/10"
+            >
+              <LogOut size={14} />
+              <span className="hidden sm:inline">Đăng xuất</span>
+            </button>
+          </div>
         </header>
 
         <main className="flex-1">{children}</main>
