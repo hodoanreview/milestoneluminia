@@ -19,14 +19,10 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    if (pathname.startsWith('/admin/lessons/')) {
-      setCollapsed(true);
-      return;
-    }
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === 'true') setCollapsed(true);
     else if (saved === 'false') setCollapsed(false);
-  }, [pathname]);
+  }, []);
 
   const handleToggleCollapse = () => {
     setCollapsed((prev) => {
