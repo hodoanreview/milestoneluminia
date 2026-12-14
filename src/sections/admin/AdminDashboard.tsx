@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -31,7 +31,7 @@ export function AdminDashboard({ initialTracks }: AdminDashboardProps) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 space-y-8 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-[28px] font-semibold text-[var(--text)]">Quản trị Nội dung (BE)</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">

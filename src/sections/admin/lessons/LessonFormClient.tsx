@@ -146,24 +146,24 @@ export function LessonFormClient({
 
       const { error: lessonErr } = await supabase.from('lessons').upsert(
         {
-          slug: slug.trim(),
+          id: slug.trim(),
           module_id: moduleId,
           order_label: orderLabel.trim() || '01',
           title: title.trim(),
-          duration_minutes: Number(durationMinutes) || 20,
+          estimated_minutes: Number(durationMinutes) || 20,
           sections,
           exercise,
         },
-        { onConflict: 'slug' },
+        { onConflict: 'id' },
       );
       if (lessonErr) throw lessonErr;
 
       // Save quiz questions
-      await supabase.from('quiz_questions').delete().eq('lesson_slug', slug.trim());
+      await supabase.from('quiz_questions').delete().eq('lesson_id', slug.trim());
       if (quiz.length > 0) {
         const { error: quizErr } = await supabase.from('quiz_questions').insert(
           quiz.map((q, idx) => ({
-            lesson_slug: slug.trim(),
+            lesson_id: slug.trim(),
             question: q.question,
             options: q.options,
             correct_index: q.correctIndex,

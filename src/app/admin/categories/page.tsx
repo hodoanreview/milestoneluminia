@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
@@ -53,7 +53,7 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-8 sm:px-6">
       <h1 className="text-[28px] font-semibold text-[var(--text)]">Quản lý Danh mục</h1>
 
       <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-4">

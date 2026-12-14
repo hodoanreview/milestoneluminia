@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { BookOpen, CheckCircle2, Clock, FileJson, Plus, Users } from 'lucide-react';
 import { TrackMeta } from '@/content/types';
 import { UserRoleRow } from '@/features/admin/user-actions';
@@ -18,7 +18,7 @@ export function AdminOverview({ tracks, users }: AdminOverviewProps) {
   const pendingUsers = users.filter((u) => u.status === 'pending').length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+    <div className="w-full space-y-8 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-[28px] font-semibold text-[var(--text)]">Tổng quan Quản trị</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">

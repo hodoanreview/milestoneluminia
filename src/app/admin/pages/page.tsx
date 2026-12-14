@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
@@ -106,7 +106,7 @@ export default function AdminPagesBuilder() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-[28px] font-semibold text-[var(--text)]">Page Builder (Kéo thả bố cục)</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">Kéo thả để sắp xếp thứ tự hiển thị các khối trên trang chủ.</p>

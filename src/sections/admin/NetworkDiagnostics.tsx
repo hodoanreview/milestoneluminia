@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { Activity, Gauge, Globe, RefreshCw } from 'lucide-react';
@@ -47,7 +47,7 @@ export function NetworkDiagnostics() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold text-[var(--text)]">Kiểm tra Mạng &amp; IP</h1>

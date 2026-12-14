@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { Check, Trash2, X } from 'lucide-react';
@@ -45,7 +45,7 @@ export function UsersManagement({ initialUsers }: { initialUsers: UserRoleRow[] 
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-[28px] font-semibold text-[var(--text)]">Quản lý Học viên</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
