@@ -15,10 +15,12 @@ import {
   Image as ImageIcon,
   Layers,
   LayoutDashboard,
+  LogOut,
   Moon,
   Sun,
   Users,
 } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/components/layout/ThemeProvider';
 
 interface AdminSidebarProps {
@@ -157,6 +159,20 @@ export function AdminSidebar({
             <Moon size={16} strokeWidth={1.5} className="shrink-0" />
           )}
           {!collapsed && <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>}
+        </button>
+
+        <button
+          type="button"
+          onClick={async () => {
+            const supabase = createClient();
+            await supabase.auth.signOut();
+            window.location.href = '/login';
+          }}
+          title={collapsed ? 'Đăng xuất' : undefined}
+          className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-sm text-[var(--error)] hover:bg-[var(--error)]/10"
+        >
+          <LogOut size={16} strokeWidth={1.5} className="shrink-0" />
+          {!collapsed && <span>Đăng xuất</span>}
         </button>
 
         {!collapsed && (
