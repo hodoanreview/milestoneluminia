@@ -6,12 +6,14 @@ import { usePathname } from 'next/navigation';
 import { Lock, LogIn, LogOut, Shield, User as UserIcon } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
+import { AccountModal } from './AccountModal';
 
 export function AuthButton() {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<'profile' | 'password' | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -95,22 +97,28 @@ export function AuthButton() {
             </div>
 
             <div className="space-y-1 py-1.5">
-              <Link
-                href="/settings"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setModalTab('profile');
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
               >
                 <UserIcon size={14} />
                 <span>Thông tin cá nhân</span>
-              </Link>
-              <Link
-                href="/settings#password"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setModalTab('password');
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
               >
                 <Lock size={14} />
                 <span>Đổi mật khẩu</span>
-              </Link>
+              </button>
             </div>
 
             <div className="border-t border-[var(--border)] pt-1.5">
@@ -126,6 +134,12 @@ export function AuthButton() {
           </div>
         )}
       </div>
+
+      <AccountModal
+        open={modalTab !== null}
+        initialTab={modalTab ?? 'profile'}
+        onClose={() => setModalTab(null)}
+      />
     </div>
   );
 }

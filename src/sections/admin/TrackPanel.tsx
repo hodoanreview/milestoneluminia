@@ -27,6 +27,7 @@ export function TrackPanel({
   const [categorySlug, setCategorySlug] = useState('');
   const [difficulty, setDifficulty] = useState('beginner');
   const [durationLabel, setDurationLabel] = useState('30 ngày');
+  const [isPublished, setIsPublished] = useState(true);
   const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
 
@@ -74,7 +75,7 @@ export function TrackPanel({
         category_slug: categorySlug || null,
         difficulty,
         duration_label: durationLabel,
-        is_published: true,
+        is_published: isPublished,
         sort_order: existing ? tracks.indexOf(existing) : tracks.length,
       },
       { onConflict: 'slug' }
@@ -200,6 +201,14 @@ export function TrackPanel({
         >
           <option value="ts-sandbox">Thực hành Code (ts-sandbox)</option>
           <option value="reading-quiz">Lý thuyết &amp; Quiz (reading-quiz)</option>
+        </select>
+        <select
+          value={isPublished ? 'published' : 'draft'}
+          onChange={(e) => setIsPublished(e.target.value === 'published')}
+          className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]"
+        >
+          <option value="published">Đã xuất bản (Công khai)</option>
+          <option value="draft">Bản nháp (Chỉ Admin thấy)</option>
         </select>
         <button
           type="submit"

@@ -81,7 +81,7 @@ export function AdminSidebar({
             onClick={onNavigate}
             className="flex items-center gap-2"
           >
-            <img src="/images/logo/logo.webp" alt="Logo" className="h-8 w-8 rounded-xl object-cover" />
+            <img src="/images/logo/logo.webp" alt="Logo" className="h-10 w-10 rounded-xl object-cover" />
           </Link>
         )}
         <button

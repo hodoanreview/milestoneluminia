@@ -9,7 +9,9 @@ import {
 } from '@/features/admin/user-actions';
 
 export function UsersManagement({ initialUsers }: { initialUsers: UserRoleRow[] }) {
-  const [users, setUsers] = useState<UserRoleRow[]>(initialUsers);
+  const [users, setUsers] = useState<UserRoleRow[]>(
+    initialUsers.filter((u) => u.role !== 'admin')
+  );
   const [message, setMessage] = useState<string | null>(null);
 
   const handleStatus = async (userId: string, status: 'approved' | 'rejected') => {

@@ -26,7 +26,7 @@ export function Topbar() {
         href="/"
         className="flex items-center gap-2.5"
       >
-        <img src="/images/logo/logo.webp" alt="Logo" className="h-9 w-9 rounded-xl object-cover shadow-sm" />
+        <img src="/images/logo/logo.webp" alt="Logo" className="h-11 w-11 rounded-2xl object-cover shadow-sm" />
       </Link>
 
       <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">

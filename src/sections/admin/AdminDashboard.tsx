@@ -68,6 +68,16 @@ export function AdminDashboard({ initialTracks }: AdminDashboardProps) {
           onMessage={setMessage}
         />
       </div>
+
+      <LessonListPanel
+        track={selectedTrack}
+        onEditLesson={() => {
+          document.getElementById('lesson-editor')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onNewLesson={() => {
+          document.getElementById('lesson-editor')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
     </main>
   );
 }
