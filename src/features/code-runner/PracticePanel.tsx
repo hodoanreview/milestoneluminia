@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Check, CheckCheck, Copy, Maximize2, Minimize2, Play, RotateCcw } from 'lucide-react';
+import { Check, CheckCheck, Code2, Copy, Globe, Play, RotateCcw } from 'lucide-react';
 import type { TestCase } from '@/content/types';
 import { runInSandbox } from '@/lib/runner/sandbox';
 import type {
@@ -11,6 +11,28 @@ import type {
 } from '@/lib/runner/types';
 import { MonacoTsEditor } from './MonacoTsEditor';
 import { OutputPanel, type OutputTab } from './OutputPanel';
+
+type RuntimeMode = 'ts-sandbox' | 'web-preview';
+
+function buildPreviewSrcDoc(source: string): string {
+  const trimmed = source.trim();
+  if (/^<!doctype\s+html/i.test(trimmed) || /^<html[\s>]/i.test(trimmed)) {
+    return source;
+  }
+  return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; background: #ffffff; color: #111827; }
+  </style>
+</head>
+<body>
+${source}
+</body>
+</html>`;
+}
 
 interface PracticePanelProps {
   code: string;
@@ -25,6 +47,7 @@ export function PracticePanel({
   testCases,
   onCodeChange,
 }: PracticePanelProps) {
+  const [runtimeMode, setRuntimeMode] = useState<RuntimeMode>('ts-sandbox');
   const [outputTab, setOutputTab] = useState<OutputTab>('console');
   const [consoleEntries, setConsoleEntries] = useState<ConsoleEntry[]>([]);
   const [tsErrors, setTsErrors] = useState<TsDiagnosticError[]>([]);
@@ -32,9 +55,13 @@ export function PracticePanel({
   const [hasRun, setHasRun] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [zenMode, setZenMode] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<string>(() => buildPreviewSrcDoc(code));
 
   const handleRun = useCallback(async () => {
+    if (runtimeMode === 'web-preview') {
+      setPreviewDoc(buildPreviewSrcDoc(code));
+      return;
+    }
     if (isRunning) return;
     setIsRunning(true);
     try {
@@ -45,7 +72,7 @@ export function PracticePanel({
     } finally {
       setIsRunning(false);
     }
-  }, [code, isRunning]);
+  }, [code, isRunning, runtimeMode]);
 
   const handleCheck = useCallback(async () => {
     if (isRunning) return;
@@ -66,6 +93,14 @@ export function PracticePanel({
     setConsoleEntries([]);
     setTestResults(null);
     setHasRun(false);
+    setPreviewDoc(buildPreviewSrcDoc(starterCode));
+  };
+
+  const handleModeChange = (mode: RuntimeMode) => {
+    setRuntimeMode(mode);
+    if (mode === 'web-preview') {
+      setPreviewDoc(buildPreviewSrcDoc(code));
+    }
   };
 
   const handleCopy = async () => {
@@ -81,9 +116,32 @@ export function PracticePanel({
   return (
     <div className="flex h-full flex-col bg-[var(--editor-bg)]">
       <div className="flex h-11 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4">
-        <span className="font-mono text-sm text-[var(--text-muted)]">
-          index.ts
-        </span>
+        <div className="flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--editor-bg)] p-0.5">
+          <button
+            type="button"
+            onClick={() => handleModeChange('ts-sandbox')}
+            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-xs transition-colors ${
+              runtimeMode === 'ts-sandbox'
+                ? 'bg-[var(--surface-hover)] text-[var(--text)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            <Code2 size={13} strokeWidth={1.5} />
+            <span>index.ts</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange('web-preview')}
+            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-xs transition-colors ${
+              runtimeMode === 'web-preview'
+                ? 'bg-[var(--surface-hover)] text-[var(--text)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            <Globe size={13} strokeWidth={1.5} />
+            <span>web-preview</span>
+          </button>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -118,7 +176,7 @@ export function PracticePanel({
             <span>Chạy code</span>
           </button>
 
-          {testCases.length > 0 && (
+          {runtimeMode === 'ts-sandbox' && testCases.length > 0 && (
             <button
               type="button"
               onClick={handleCheck}
@@ -141,15 +199,31 @@ export function PracticePanel({
         />
       </div>
 
-      <OutputPanel
-        activeTab={outputTab}
-        onTabChange={setOutputTab}
-        consoleEntries={consoleEntries}
-        tsErrors={tsErrors}
-        testCases={testCases}
-        testResults={testResults}
-        hasRun={hasRun}
-      />
+      {runtimeMode === 'web-preview' ? (
+        <div className="flex h-64 flex-col border-t border-[var(--border)] bg-[var(--surface)]">
+          <div className="flex h-9 items-center justify-between border-b border-[var(--border)] px-4">
+            <span className="text-xs font-medium text-[var(--text-muted)]">
+              Web Preview (sandbox=&quot;allow-scripts&quot;)
+            </span>
+          </div>
+          <iframe
+            title="Web Preview"
+            sandbox="allow-scripts"
+            srcDoc={previewDoc}
+            className="min-h-0 w-full flex-1 bg-white"
+          />
+        </div>
+      ) : (
+        <OutputPanel
+          activeTab={outputTab}
+          onTabChange={setOutputTab}
+          consoleEntries={consoleEntries}
+          tsErrors={tsErrors}
+          testCases={testCases}
+          testResults={testResults}
+          hasRun={hasRun}
+        />
+      )}
     </div>
   );
 }

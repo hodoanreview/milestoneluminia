@@ -18,12 +18,25 @@ import { ContinueBanner } from './ContinueBanner';
 import { LessonRow } from './LessonRow';
 import { ProgressSummaryCard } from './ProgressSummaryCard';
 
+const DEFAULT_ENABLED_BLOCKS = [
+  'hero',
+  'continue_learning',
+  'featured_courses',
+  'statistics',
+  'achievements',
+];
+
 interface HomeDashboardProps {
   tracks: TrackMeta[];
   lessonsByTrack: Record<string, Record<string, Lesson>>;
+  enabledBlocks?: string[];
 }
 
-export function HomeDashboard({ tracks, lessonsByTrack }: HomeDashboardProps) {
+export function HomeDashboard({
+  tracks,
+  lessonsByTrack,
+  enabledBlocks = DEFAULT_ENABLED_BLOCKS,
+}: HomeDashboardProps) {
   const { store } = useLearningStore();
   const [openWeeks, setOpenWeeks] = useState<Record<string, boolean>>({ 'week-1': true });
 
@@ -61,37 +74,45 @@ export function HomeDashboard({ tracks, lessonsByTrack }: HomeDashboardProps) {
     setOpenWeeks((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const showHero = enabledBlocks.includes('hero');
+  const showStatistics = enabledBlocks.includes('statistics');
+  const centerBlockOrder = enabledBlocks.filter(
+    (id) => id === 'continue_learning' || id === 'featured_courses'
+  );
+
   return (
     <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-10">
       {/* Hero Banner */}
-      <section
-        className="hero-gradient relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-sm sm:p-8 lg:min-h-[250px]"
-        style={{
-          backgroundImage: `linear-gradient(120deg, rgba(167, 139, 250, 0.92) 0%, rgba(129, 118, 247, 0.85) 48%, rgba(121, 168, 255, 0.45) 100%), url('/images/hero-bg.webp')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center right',
-        }}
-      >
-        <div className="relative z-10 max-w-xl space-y-3">
-          <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            Mỗi ngày một kiến thức mới
-          </span>
-          <h1 className="text-2xl font-bold text-white sm:text-4xl">
-            Hành trình trở thành Developer bắt đầu từ đây
-          </h1>
-          <p className="text-sm text-white/90">
-            Khám phá, thực hành và nâng cấp kỹ năng lập trình của bạn qua các lộ trình bài bản.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/courses"
-              className="inline-flex h-10 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold text-[#6333DB] shadow-sm transition-transform hover:-translate-y-0.5"
-            >
-              <span>Khám phá khóa học →</span>
-            </Link>
+      {showHero && (
+        <section
+          className="hero-gradient relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-sm sm:p-8 lg:min-h-[250px]"
+          style={{
+            backgroundImage: `linear-gradient(120deg, rgba(167, 139, 250, 0.92) 0%, rgba(129, 118, 247, 0.85) 48%, rgba(121, 168, 255, 0.45) 100%), url('/images/hero-bg.webp')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center right',
+          }}
+        >
+          <div className="relative z-10 max-w-xl space-y-3">
+            <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              Mỗi ngày một kiến thức mới
+            </span>
+            <h1 className="text-2xl font-bold text-white sm:text-4xl">
+              Hành trình trở thành Developer bắt đầu từ đây
+            </h1>
+            <p className="text-sm text-white/90">
+              Khám phá, thực hành và nâng cấp kỹ năng lập trình của bạn qua các lộ trình bài bản.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/courses"
+                className="inline-flex h-10 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold text-[#6333DB] shadow-sm transition-transform hover:-translate-y-0.5"
+              >
+                <span>Khám phá khóa học →</span>
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 3-Column EdTech Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)_340px]">
@@ -147,89 +168,100 @@ export function HomeDashboard({ tracks, lessonsByTrack }: HomeDashboardProps) {
 
         {/* Cột Giữa: Tiếp tục học + Accordion Tuần */}
         <div className="min-w-0 space-y-6">
-          <ContinueBanner
-            track={continueTrack}
-            lesson={lessonsByTrack[continueTrack.slug]?.[continueLessonId]}
-            lessonId={continueLessonId}
-            completedCount={continueStats.completed}
-            totalCount={continueStats.total}
-          />
-
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[var(--text)]">
-                Lộ trình học tập
-              </h2>
-              <Link
-                href={`/tracks/${continueTrack.slug}`}
-                className="text-xs text-[var(--accent)] hover:underline"
-              >
-                Xem tất cả →
-              </Link>
-            </div>
-
-            {continueTrack.modules.map((mod, idx) => {
-              const isOpen = openWeeks[mod.id] ?? idx === 0;
-              const completedInMod = mod.lessonIds.filter(
-                (id) => store?.progress[makeKey(continueTrack.slug, id)]?.status === 'completed'
-              ).length;
-
+          {centerBlockOrder.map((blockId) => {
+            if (blockId === 'continue_learning') {
               return (
-                <div
-                  key={mod.id}
-                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleWeek(mod.id)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[var(--surface-hover)]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[var(--text)]">
-                        {mod.title}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--text-muted)]">
-                      <span className="font-mono tabular-nums">
-                        {completedInMod}/{mod.lessonIds.length} bài
-                      </span>
-                      {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                    </div>
-                  </button>
-
-                  {isOpen && (
-                    <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
-                      {mod.lessonIds.map((lessonId) => {
-                        const lesson = lessonsByTrack[continueTrack.slug]?.[lessonId];
-                        if (!lesson) return null;
-                        const prog = store?.progress[makeKey(continueTrack.slug, lessonId)];
-                        return (
-                          <LessonRow
-                            key={lessonId}
-                            trackSlug={continueTrack.slug}
-                            lesson={lesson}
-                            status={prog?.status ?? 'not_started'}
-                            bestQuizScore={prog?.best_quiz_score}
-                          />
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                <ContinueBanner
+                  key="continue_learning"
+                  track={continueTrack}
+                  lesson={lessonsByTrack[continueTrack.slug]?.[continueLessonId]}
+                  lessonId={continueLessonId}
+                  completedCount={continueStats.completed}
+                  totalCount={continueStats.total}
+                />
               );
-            })}
-          </section>
+            }
+
+            return (
+              <section key="featured_courses" className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-[var(--text)]">
+                    Lộ trình học tập
+                  </h2>
+                  <Link
+                    href={`/tracks/${continueTrack.slug}`}
+                    className="text-xs text-[var(--accent)] hover:underline"
+                  >
+                    Xem tất cả →
+                  </Link>
+                </div>
+
+                {continueTrack.modules.map((mod, idx) => {
+                  const isOpen = openWeeks[mod.id] ?? idx === 0;
+                  const completedInMod = mod.lessonIds.filter(
+                    (id) => store?.progress[makeKey(continueTrack.slug, id)]?.status === 'completed'
+                  ).length;
+
+                  return (
+                    <div
+                      key={mod.id}
+                      className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleWeek(mod.id)}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[var(--surface-hover)]"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-[var(--text)]">
+                            {mod.title}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--text-muted)]">
+                          <span className="font-mono tabular-nums">
+                            {completedInMod}/{mod.lessonIds.length} bài
+                          </span>
+                          {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                          {mod.lessonIds.map((lessonId) => {
+                            const lesson = lessonsByTrack[continueTrack.slug]?.[lessonId];
+                            if (!lesson) return null;
+                            const prog = store?.progress[makeKey(continueTrack.slug, lessonId)];
+                            return (
+                              <LessonRow
+                                key={lessonId}
+                                trackSlug={continueTrack.slug}
+                                lesson={lesson}
+                                status={prog?.status ?? 'not_started'}
+                                bestQuizScore={prog?.best_quiz_score}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </section>
+            );
+          })}
         </div>
 
         {/* Cột Phải: Tóm tắt tiến độ */}
-        <div>
-          <ProgressSummaryCard
-            store={store}
-            totalLessons={continueStats.total}
-            completedLessons={continueStats.completed}
-            lessonsByTrack={lessonsByTrack}
-          />
-        </div>
+        {showStatistics && (
+          <div>
+            <ProgressSummaryCard
+              store={store}
+              totalLessons={continueStats.total}
+              completedLessons={continueStats.completed}
+              lessonsByTrack={lessonsByTrack}
+            />
+          </div>
+        )}
       </div>
     </main>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import DOMPurify from 'isomorphic-dompurify';
 
 interface RichTextProps {
   text: string;
@@ -15,7 +16,7 @@ export function RichText({ text, className }: RichTextProps) {
         className={`prose prose-invert max-w-none prose-code:rounded prose-code:border prose-code:border-[var(--code-border)] prose-code:bg-[var(--code-bg)] prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.88em] prose-code:text-[var(--code-text)] prose-code:before:content-none prose-code:after:content-none ${
           className ?? ''
         }`}
-        dangerouslySetInnerHTML={{ __html: text }}
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text) }}
       />
     );
   }

@@ -36,10 +36,10 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
   };
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      {/* Desktop Sidebar */}
+    <div className="flex min-h-screen gap-5 p-4 sm:p-5 text-[var(--text)]">
+      {/* Desktop Floating Sidebar */}
       <div className="hidden lg:block lg:shrink-0">
-        <div className="sticky top-0 h-screen">
+        <div className="sticky top-5 h-[calc(100vh-40px)]">
           <AdminSidebar
             adminEmail={adminEmail}
             collapsed={collapsed}

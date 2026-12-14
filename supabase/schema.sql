@@ -203,3 +203,91 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- ============================================================================
+-- PHẦN 5: DANH MỤC, MEDIA ASSETS & AUDIT LOGS (CMS V2)
+-- ============================================================================
+
+create table if not exists public.categories (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
+  description text not null default '',
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_email text not null,
+  action text not null,
+  entity text not null,
+  details text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.categories enable row level security;
+alter table public.audit_logs enable row level security;
+
+create policy "Anyone can read published categories" on public.categories
+  for select using (is_published = true or public.is_admin());
+
+create policy "Admins manage categories" on public.categories
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins read audit_logs" on public.audit_logs
+  for select to authenticated using (public.is_admin());
+
+create policy "Admins insert audit_logs" on public.audit_logs
+  for insert to authenticated with check (public.is_admin());
+
+grant select on public.categories to anon, authenticated;
+grant all on public.categories, public.audit_logs to authenticated;
+
+-- ============================================================================
+-- PHẦN 6: DYNAMIC PAGE BUILDER (pages & page_blocks)
+-- ============================================================================
+
+create table if not exists public.page_blocks (
+  id text primary key,
+  page_slug text not null default 'home',
+  label text not null,
+  enabled boolean not null default true,
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.page_blocks enable row level security;
+
+create policy "Anyone can read page_blocks" on public.page_blocks
+  for select using (true);
+
+create policy "Admins manage page_blocks" on public.page_blocks
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+grant select on public.page_blocks to anon, authenticated;
+grant all on public.page_blocks to authenticated;
+
+-- ============================================================================
+-- PHẦN 7: ĐA NGÔN NGỮ (ui_translations)
+-- ============================================================================
+
+create table if not exists public.ui_translations (
+  locale text not null,
+  key text not null,
+  value text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (locale, key)
+);
+
+alter table public.ui_translations enable row level security;
+
+create policy "Anyone can read ui_translations" on public.ui_translations
+  for select using (true);
+
+create policy "Admins manage ui_translations" on public.ui_translations
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+grant select on public.ui_translations to anon, authenticated;
+grant all on public.ui_translations to authenticated;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import confetti from 'canvas-confetti';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { QuizQuestion } from '@/content/types';
 import { calculateQuizScore } from './quiz-engine';
@@ -26,6 +27,9 @@ export function QuizPanel({ lessonId, questions, onSubmitScore }: QuizPanelProps
     const computed = calculateQuizScore(questions, answers);
     setScore(computed);
     setSubmitted(true);
+    if (computed >= 80) {
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+    }
     onSubmitScore(computed, answers);
   };
 

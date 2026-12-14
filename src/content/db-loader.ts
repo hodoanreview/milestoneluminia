@@ -50,7 +50,7 @@ export async function fetchAllTracks(): Promise<TrackMeta[]> {
       .from('tracks')
       .select('*')
       .order('sort_order', { ascending: true });
-    if (error || !trackRows || trackRows.length === 0) return getStaticTracks();
+    if (error || !trackRows || trackRows.length === 0) return [];
 
     const [{ data: modRows }, { data: lessonRows }] = await Promise.all([
       supabase.from('modules').select('*').order('sort_order', { ascending: true }),

@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { BookOpen, CheckCircle2, Clock, Users } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, FileJson, Plus, Users } from 'lucide-react';
 import { TrackMeta } from '@/content/types';
 import { UserRoleRow } from '@/features/admin/user-actions';
+import { UserGrowthChart } from './UserGrowthChart';
 
 interface AdminOverviewProps {
   tracks: TrackMeta[];
@@ -98,7 +99,15 @@ export function AdminOverview({ tracks, users }: AdminOverviewProps) {
           </div>
         </section>
 
-        <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-5">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-5">
+          <h2 className="mb-3 text-base font-semibold text-[var(--text)]">Thống kê học viên</h2>
+          <UserGrowthChart users={users} />
+        </section>
+      </div>
+
+      {/* Thao tác nhanh & Học viên mới */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-[var(--text)]">Học viên mới đăng ký</h2>
             <Link href="/admin/users" className="text-xs text-[var(--accent)] hover:underline">
@@ -130,6 +139,36 @@ export function AdminOverview({ tracks, users }: AdminOverviewProps) {
               ))}
             </ul>
           )}
+        </section>
+
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-5">
+          <h2 className="mb-3 text-base font-semibold text-[var(--text)]">Thao tác nhanh</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href="/admin/tracks"
+              className="flex items-center gap-2 rounded-xl bg-[var(--accent)]/12 p-3 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/20"
+            >
+              <Plus size={15} /> Tạo khóa học
+            </Link>
+            <Link
+              href="/admin/tracks"
+              className="flex items-center gap-2 rounded-xl bg-[var(--surface-hover)] p-3 text-xs font-semibold text-[var(--text)] hover:opacity-80"
+            >
+              <BookOpen size={15} /> Thêm bài học
+            </Link>
+            <Link
+              href="/admin/import"
+              className="flex items-center gap-2 rounded-xl bg-[var(--surface-hover)] p-3 text-xs font-semibold text-[var(--text)] hover:opacity-80"
+            >
+              <FileJson size={15} /> Import JSON
+            </Link>
+            <Link
+              href="/admin/users"
+              className="flex items-center gap-2 rounded-xl bg-[var(--surface-hover)] p-3 text-xs font-semibold text-[var(--text)] hover:opacity-80"
+            >
+              <Users size={15} /> Duyệt học viên
+            </Link>
+          </div>
         </section>
       </div>
     </div>
