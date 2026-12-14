@@ -79,13 +79,9 @@ export function AdminSidebar({
           <Link
             href="/admin"
             onClick={onNavigate}
-            className="flex items-center gap-2 font-mono text-sm font-bold text-[var(--text)]"
+            className="flex items-center gap-2"
           >
-            <img src="/images/logo/logo.webp" alt="devstudy" className="h-8 w-8 rounded-xl object-cover" />
-            <span>devstudy</span>
-            <span className="rounded-full bg-[var(--accent)]/14 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
-              Admin
-            </span>
+            <img src="/images/logo/logo.webp" alt="Logo" className="h-8 w-8 rounded-xl object-cover" />
           </Link>
         )}
         <button
@@ -158,26 +154,6 @@ export function AdminSidebar({
           )}
           {!collapsed && <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>}
         </button>
-
-        <button
-          type="button"
-          onClick={async () => {
-            const supabase = createClient();
-            await supabase.auth.signOut();
-            window.location.href = '/login';
-          }}
-          title={collapsed ? 'Đăng xuất' : undefined}
-          className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-sm text-[var(--error)] hover:bg-[var(--error)]/10"
-        >
-          <LogOut size={16} strokeWidth={1.5} className="shrink-0" />
-          {!collapsed && <span>Đăng xuất</span>}
-        </button>
-
-        {!collapsed && (
-          <p className="truncate px-3 pt-1 font-mono text-xs text-[var(--text-muted)]">
-            {adminEmail}
-          </p>
-        )}
       </div>
     </aside>
   );

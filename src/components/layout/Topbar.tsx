@@ -24,10 +24,9 @@ export function Topbar() {
     <header className="floating-header sticky top-5 z-40 mx-auto mt-5 flex min-h-[72px] w-[calc(100%-24px)] max-w-[1600px] items-center justify-between rounded-full px-4 sm:w-[calc(100%-48px)] sm:px-6">
       <Link
         href="/"
-        className="flex items-center gap-2.5 font-mono text-base font-bold tracking-tight text-[var(--text)]"
+        className="flex items-center gap-2.5"
       >
-        <img src="/images/logo/logo.webp" alt="devstudy" className="h-9 w-9 rounded-xl object-cover shadow-sm" />
-        <span>devstudy</span>
+        <img src="/images/logo/logo.webp" alt="Logo" className="h-9 w-9 rounded-xl object-cover shadow-sm" />
       </Link>
 
       <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">

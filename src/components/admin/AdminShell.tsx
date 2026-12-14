@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, Menu, Settings, User, X } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { Menu, X } from 'lucide-react';
+import { AuthButton } from '@/components/layout/AuthButton';
 import { AdminSidebar } from './AdminSidebar';
 
 interface AdminShellProps {
@@ -94,29 +93,7 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full bg-[var(--surface-hover)] px-3 py-1.5 font-mono text-xs text-[var(--text)] sm:inline-flex">
-              <User size={13} className="text-[var(--accent)]" />
-              {adminEmail}
-            </span>
-            <Link
-              href="/settings"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              <Settings size={14} />
-              <span>Tài khoản &amp; Mật khẩu</span>
-            </Link>
-            <button
-              type="button"
-              onClick={async () => {
-                const supabase = createClient();
-                await supabase.auth.signOut();
-                window.location.href = '/login';
-              }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--error)]/30 px-3 text-xs font-medium text-[var(--error)] hover:bg-[var(--error)]/10"
-            >
-              <LogOut size={14} />
-              <span className="hidden sm:inline">Đăng xuất</span>
-            </button>
+            <AuthButton />
           </div>
         </header>
 
