@@ -40,6 +40,25 @@ export function HomeDashboard({
   const { store } = useLearningStore();
   const [openWeeks, setOpenWeeks] = useState<Record<string, boolean>>({ 'week-1': true });
 
+  if (tracks.length === 0) {
+    return (
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-12 sm:px-6 lg:px-10">
+        <div className="card-cute mx-auto max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+          <h1 className="text-xl font-bold text-[var(--text)]">Chưa có khóa học nào</h1>
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
+            Hãy đăng nhập Admin và thêm khóa học mới trong mục Quản trị để bắt đầu.
+          </p>
+          <Link
+            href="/courses"
+            className="cta-gradient mt-5 inline-flex h-10 items-center rounded-2xl px-5 text-sm font-semibold text-white"
+          >
+            Khám phá khóa học
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   let continueTrack = tracks[0];
   let continueLessonId = continueTrack?.modules[0]?.lessonIds[0] ?? 'day-01';
   let latestTime = 0;
