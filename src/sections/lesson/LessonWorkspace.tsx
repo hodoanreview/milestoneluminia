@@ -87,6 +87,23 @@ export function LessonWorkspace({
     setMobileTab('code');
   };
 
+  const handlePracticePassed = () => {
+    if (!progress || progress.exercise_passed) return;
+    const theoryOk = progress.theory_completed;
+    const quizOk = progress.best_quiz_score !== null && progress.best_quiz_score >= 80;
+    const nextStatus =
+      progress.status === 'completed' || (theoryOk && quizOk)
+        ? 'completed'
+        : 'in_progress';
+    const updated = saveLessonProgress({
+      ...progress,
+      exercise_passed: true,
+      status: nextStatus,
+    });
+    setProgress(updated);
+    syncProgressToDb(updated);
+  };
+
   const handleMarkTheoryRead = () => {
     if (!progress) return;
     const exerciseOk = !lesson.exercise || progress.exercise_passed;
@@ -202,6 +219,7 @@ export function LessonWorkspace({
                     starterCode={lesson.exercise?.starterCode ?? ''}
                     testCases={lesson.exercise?.testCases ?? []}
                     onCodeChange={handleCodeChange}
+                    onAllTestsPassed={handlePracticePassed}
                   />
                 ) : (
                   <div className="p-6">{quizElement}</div>

@@ -39,6 +39,7 @@ interface PracticePanelProps {
   starterCode: string;
   testCases: TestCase[];
   onCodeChange: (code: string) => void;
+  onAllTestsPassed?: () => void;
 }
 
 export function PracticePanel({
@@ -46,6 +47,7 @@ export function PracticePanel({
   starterCode,
   testCases,
   onCodeChange,
+  onAllTestsPassed,
 }: PracticePanelProps) {
   const [runtimeMode, setRuntimeMode] = useState<RuntimeMode>('ts-sandbox');
   const [outputTab, setOutputTab] = useState<OutputTab>('console');
@@ -83,10 +85,16 @@ export function PracticePanel({
       setTestResults(result.testResults);
       setHasRun(true);
       setOutputTab(testCases.length > 0 ? 'tests' : 'console');
+      const allPassed =
+        result.testResults.length > 0 &&
+        result.testResults.every((t) => t.passed);
+      if (allPassed) {
+        onAllTestsPassed?.();
+      }
     } finally {
       setIsRunning(false);
     }
-  }, [code, isRunning, testCases]);
+  }, [code, isRunning, onAllTestsPassed, testCases]);
 
   const handleReset = () => {
     onCodeChange(starterCode);

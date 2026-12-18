@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Camera, Lock, Save, Trash2, User as UserIcon, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -127,8 +128,10 @@ export function AccountModal({ open, initialTab, onClose }: AccountModalProps) {
 
   const initial = (displayName || firstName || email || 'U').charAt(0).toUpperCase();
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between border-b border-[var(--border)] pb-3">
@@ -217,6 +220,7 @@ export function AccountModal({ open, initialTab, onClose }: AccountModalProps) {
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
