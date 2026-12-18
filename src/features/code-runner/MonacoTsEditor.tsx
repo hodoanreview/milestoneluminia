@@ -99,7 +99,13 @@ export function MonacoTsEditor({
         scrollBeyondLastLine: false,
         automaticLayout: true,
         padding: { top: 12, bottom: 12 },
-        wordWrap: 'on',
+        wordWrap: 'off',
+        acceptSuggestionOnEnter: 'off',
+        quickSuggestions: {
+          other: true,
+          comments: false,
+          strings: false,
+        },
       }}
     />
   );
