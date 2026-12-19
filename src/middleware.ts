@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { checkIsAdminEmail } from '@/lib/auth/admin';
 
-const PUBLIC_PATHS = ['/login', '/auth/callback', '/api/health'];
+const PUBLIC_PATHS = ['/login', '/forgot-password', '/auth/callback', '/api/health'];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
