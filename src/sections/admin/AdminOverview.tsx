@@ -1,5 +1,9 @@
-﻿import Link from 'next/link';
-import { BookOpen, CheckCircle2, Clock, FileJson, Plus, Users } from 'lucide-react';
+﻿'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { BookOpen, CheckCircle2, Clock, FileJson, Plus, TrendingDown, Users } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import { TrackMeta } from '@/content/types';
 import { UserRoleRow } from '@/features/admin/user-actions';
 import { UserGrowthChart } from './UserGrowthChart';
@@ -10,6 +14,36 @@ interface AdminOverviewProps {
 }
 
 export function AdminOverview({ tracks, users }: AdminOverviewProps) {
+  const [bottlenecks, setBottlenecks] = useState<
+    { lessonId: string; started: number; completed: number; rate: number }[]
+  >([]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from('lesson_progress')
+      .select('lesson_id, status')
+      .then(({ data }) => {
+        if (!data) return;
+        const map = new Map<string, { started: number; completed: number }>();
+        for (const row of data as { lesson_id: string; status: string }[]) {
+          const cur = map.get(row.lesson_id) ?? { started: 0, completed: 0 };
+          cur.started += 1;
+          if (row.status === 'completed') cur.completed += 1;
+          map.set(row.lesson_id, cur);
+        }
+        const list = Array.from(map.entries())
+          .map(([lessonId, v]) => ({
+            lessonId,
+            started: v.started,
+            completed: v.completed,
+            rate: v.started > 0 ? Math.round((v.completed / v.started) * 100) : 0,
+          }))
+          .sort((a, b) => a.rate - b.rate)
+          .slice(0, 5);
+        setBottlenecks(list);
+      });
+  }, []);
   const totalLessons = tracks.reduce(
     (acc, t) => acc + t.modules.reduce((mAcc, m) => mAcc + m.lessonIds.length, 0),
     0
@@ -171,6 +205,48 @@ export function AdminOverview({ tracks, users }: AdminOverviewProps) {
           </div>
         </section>
       </div>
+
+      {/* Bottleneck Analytics */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="mb-3 flex items-center gap-2">
+          <TrendingDown size={18} className="text-[var(--warning)]" />
+          <h2 className="text-base font-semibold text-[var(--text)]">
+            Bài học có tỷ lệ hoàn thành thấp nhất
+          </h2>
+        </div>
+        {bottlenecks.length === 0 ? (
+          <p className="text-sm text-[var(--text-muted)]">
+            Chưa có dữ liệu tiến độ học viên.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[var(--border)] text-xs text-[var(--text-muted)]">
+                <tr>
+                  <th className="py-2 pr-4">Bài học</th>
+                  <th className="py-2 pr-4">Đã mở</th>
+                  <th className="py-2 pr-4">Hoàn thành</th>
+                  <th className="py-2">Tỷ lệ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {bottlenecks.map((b) => (
+                  <tr key={b.lessonId}>
+                    <td className="py-2.5 pr-4 font-mono text-xs text-[var(--text)]">
+                      {b.lessonId}
+                    </td>
+                    <td className="py-2.5 pr-4 text-[var(--text-muted)]">{b.started}</td>
+                    <td className="py-2.5 pr-4 text-[var(--text-muted)]">{b.completed}</td>
+                    <td className="py-2.5 font-semibold text-[var(--warning)]">
+                      {b.rate}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

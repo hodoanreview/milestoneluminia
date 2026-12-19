@@ -218,6 +218,8 @@ export function LessonWorkspace({
                     code={code}
                     starterCode={lesson.exercise?.starterCode ?? ''}
                     testCases={lesson.exercise?.testCases ?? []}
+                    hints={lesson.exercise?.hints}
+                    solutionCode={lesson.exercise?.solutionCode}
                     onCodeChange={handleCodeChange}
                     onAllTestsPassed={handlePracticePassed}
                   />

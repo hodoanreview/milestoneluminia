@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Check, CheckCheck, Code2, Copy, Globe, Play, RotateCcw } from 'lucide-react';
+import { Check, CheckCheck, Code2, Copy, Eye, Globe, Lightbulb, Play, RotateCcw } from 'lucide-react';
 import type { TestCase } from '@/content/types';
 import { runInSandbox } from '@/lib/runner/sandbox';
 import type {
@@ -38,6 +38,8 @@ interface PracticePanelProps {
   code: string;
   starterCode: string;
   testCases: TestCase[];
+  hints?: string[];
+  solutionCode?: string;
   onCodeChange: (code: string) => void;
   onAllTestsPassed?: () => void;
 }
@@ -46,6 +48,8 @@ export function PracticePanel({
   code,
   starterCode,
   testCases,
+  hints = [],
+  solutionCode,
   onCodeChange,
   onAllTestsPassed,
 }: PracticePanelProps) {
@@ -58,6 +62,9 @@ export function PracticePanel({
   const [isRunning, setIsRunning] = useState(false);
   const [copied, setCopied] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<string>(() => buildPreviewSrcDoc(code));
+  const [hintCount, setHintCount] = useState(0);
+  const [failCount, setFailCount] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
 
   const handleRun = useCallback(async () => {
     if (runtimeMode === 'web-preview') {
@@ -90,6 +97,8 @@ export function PracticePanel({
         result.testResults.every((t) => t.passed);
       if (allPassed) {
         onAllTestsPassed?.();
+      } else if (result.testResults.length > 0) {
+        setFailCount((c) => c + 1);
       }
     } finally {
       setIsRunning(false);
@@ -184,6 +193,28 @@ export function PracticePanel({
             <span>Chạy code</span>
           </button>
 
+          {hints.length > 0 && hintCount < hints.length && (
+            <button
+              type="button"
+              onClick={() => setHintCount((c) => Math.min(c + 1, hints.length))}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-3 py-1.5 text-sm font-medium text-[var(--warning)] hover:bg-[var(--warning)]/20"
+            >
+              <Lightbulb size={14} strokeWidth={1.5} />
+              <span>Gợi ý {hintCount + 1}/{hints.length}</span>
+            </button>
+          )}
+
+          {solutionCode && failCount >= 2 && (
+            <button
+              type="button"
+              onClick={() => setShowSolution((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-1.5 text-sm font-medium text-[var(--accent)] hover:bg-[var(--accent)]/20"
+            >
+              <Eye size={14} strokeWidth={1.5} />
+              <span>{showSolution ? 'Ẩn đáp án' : 'Đáp án mẫu'}</span>
+            </button>
+          )}
+
           {runtimeMode === 'ts-sandbox' && testCases.length > 0 && (
             <button
               type="button"
@@ -197,6 +228,37 @@ export function PracticePanel({
           )}
         </div>
       </div>
+
+      {(hintCount > 0 || showSolution) && (
+        <div className="space-y-2 border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-xs">
+          {hintCount > 0 && (
+            <div className="space-y-1">
+              {hints.slice(0, hintCount).map((h, i) => (
+                <p key={i} className="text-[var(--warning)]">
+                  <strong>Gợi ý {i + 1}:</strong> {h}
+                </p>
+              ))}
+            </div>
+          )}
+          {showSolution && solutionCode && (
+            <div className="space-y-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-[var(--accent)]">Đáp án mẫu</span>
+                <button
+                  type="button"
+                  onClick={() => onCodeChange(solutionCode)}
+                  className="rounded bg-[var(--accent)] px-2 py-0.5 text-[11px] font-medium text-white"
+                >
+                  Áp dụng vào Editor
+                </button>
+              </div>
+              <pre className="overflow-x-auto font-mono text-[11px] text-[var(--text)]">
+                {solutionCode}
+              </pre>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="min-h-0 flex-1">
         <MonacoTsEditor

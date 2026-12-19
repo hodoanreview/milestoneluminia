@@ -75,6 +75,18 @@ export function AdminSidebar({
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const [learningOpen, setLearningOpen] = useState(true);
+  const [pendingUsersCount, setPendingUsersCount] = useState(0);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from('user_roles')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('status', 'pending')
+      .then(({ count }) => {
+        if (typeof count === 'number') setPendingUsersCount(count);
+      });
+  }, [pathname]);
 
   const isLearningActive =
     pathname.startsWith('/admin/categories') ||
@@ -226,7 +238,12 @@ export function AdminSidebar({
                   }`}
                 >
                   <Icon size={17} strokeWidth={1.75} className="shrink-0" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+                  {!collapsed && item.href === '/admin/users' && pendingUsersCount > 0 && (
+                    <span className="rounded-full bg-[var(--warning)] px-2 py-0.5 text-[10px] font-bold text-white">
+                      {pendingUsersCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}

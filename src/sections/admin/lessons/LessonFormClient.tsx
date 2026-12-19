@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Eye, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { Lesson, QuizQuestion, TestCase, TrackMeta } from '@/content/types';
@@ -211,15 +211,27 @@ export function LessonFormClient({
           </h1>
         </div>
 
-        <button
-          type="button"
-          disabled={saving}
-          onClick={handleSave}
-          className="cta-gradient inline-flex h-11 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-sm disabled:opacity-50"
-        >
-          <Save size={16} />
-          {saving ? 'Đang lưu...' : 'Lưu bài học'}
-        </button>
+        <div className="flex items-center gap-3">
+          {mode === 'edit' && trackSlug && slug && (
+            <Link
+              href={`/tracks/${trackSlug}/${slug}`}
+              target="_blank"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              <Eye size={16} />
+              Xem trước
+            </Link>
+          )}
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="cta-gradient inline-flex h-11 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-sm disabled:opacity-50"
+          >
+            <Save size={16} />
+            {saving ? 'Đang lưu...' : 'Lưu bài học'}
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
