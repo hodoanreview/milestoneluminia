@@ -4,7 +4,7 @@ import './globals.css';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
 
 export const metadata: Metadata = {
-  title: 'devstudy. — Không gian tự học cá nhân',
+  title: 'IT STUDY — Không gian tự học cá nhân',
   description: 'Nền tảng tự học lập trình đa lộ trình, gọn gàng và tập trung.',
   icons: {
     icon: [

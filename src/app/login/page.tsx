@@ -86,7 +86,7 @@ export default function LoginPage() {
       <div className="card-cute w-full max-w-md space-y-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8">
         <div className="text-center">
           <img src="/images/logo/logo.webp" alt="devstudy" className="mx-auto mb-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
-          <h1 className="text-2xl font-bold text-[var(--text)]">devstudy.</h1>
+          <h1 className="text-2xl font-bold text-[var(--text)]">IT STUDY</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Đăng nhập để tiếp tục lộ trình học tập của bạn
           </p>

@@ -81,7 +81,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-6 text-xs text-white/70 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} devstudy. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} IT STUDY All rights reserved.</p>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1">
               <ShieldCheck size={14} /> Bảo mật Supabase RLS

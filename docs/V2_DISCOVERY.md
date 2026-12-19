@@ -22,7 +22,7 @@
 - **RLS:** Enabled on all tables; `public.is_admin()` checks `public.user_roles`.
 
 ## 4. Hardcoded Points Identified (To Remove in V2)
-1. `src/sections/home/HomeDashboard.tsx` displays `continueTrack` (`typescript-30`) as the main platform hero instead of a platform-wide `devstudy.` hero + multi-course catalog.
+1. `src/sections/home/HomeDashboard.tsx` displays `continueTrack` (`typescript-30`) as the main platform hero instead of a platform-wide `IT STUDY` hero + multi-course catalog.
 2. `src/components/layout/Topbar.tsx` hardcodes `/tracks/typescript-30` in the `Lộ trình` nav link.
 3. `src/content/tracks/index.ts` has static fallback `typescript-30` (`day-01`, `day-09`, `day-15`).
 4. No `[locale]` prefix routing (`vi`, `en`, `ja`) or `*_translations` tables yet.
