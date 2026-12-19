@@ -100,7 +100,7 @@ export function MonacoTsEditor({
         automaticLayout: true,
         padding: { top: 12, bottom: 12 },
         wordWrap: 'off',
-        acceptSuggestionOnEnter: 'off',
+        acceptSuggestionOnEnter: 'on',
         quickSuggestions: {
           other: true,
           comments: false,
