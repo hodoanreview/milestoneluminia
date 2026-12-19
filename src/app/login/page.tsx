@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -36,7 +37,7 @@ export default function LoginPage() {
       if (loginData.user) {
         const { data: roleRow } = await supabase
           .from('user_roles')
-          .select('status')
+          .select('role, status')
           .eq('user_id', loginData.user.id)
           .maybeSingle();
         if (roleRow && roleRow.status !== 'approved') {
@@ -49,6 +50,13 @@ export default function LoginPage() {
           );
           return;
         }
+        await supabase.from('audit_logs').insert({
+          action: 'LOGIN',
+          entity: 'auth',
+          actor_email: loginData.user.email ?? email,
+          actor_role: roleRow?.role ?? 'student',
+          details: 'Đăng nhập thành công',
+        });
       }
 
       try {
@@ -135,6 +143,16 @@ export default function LoginPage() {
             required
             className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--text)]"
           />
+          {mode === 'login' && (
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-[var(--accent)] hover:underline"
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
+          )}
           {errorMsg && <p className="text-xs text-[var(--error)]">{errorMsg}</p>}
           {infoMsg && <p className="text-xs text-[var(--success)]">{infoMsg}</p>}
           <button
